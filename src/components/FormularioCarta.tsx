@@ -1,6 +1,7 @@
 "use client";
 
 import type { FormEvent } from "react";
+import { DuendesChimenea } from "@/components/DuendesChimenea";
 
 const SUGERENCIAS_RAPIDAS = [
   "Deseo mucha salud, paz y alegría para toda mi familia esta Navidad.",
@@ -52,7 +53,7 @@ export function FormularioCarta({
       {/* Humo que sale de la chimenea (decorativo) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-full right-[9%] z-20 h-44 w-24 translate-y-7"
+        className="pointer-events-none absolute bottom-full right-[1%] z-20 h-44 w-24 translate-y-7"
       >
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
           <span
@@ -117,6 +118,9 @@ export function FormularioCarta({
         <span className="snow-sparkle left-[47%] top-2 [animation-delay:1.3s]" />
         <span className="snow-sparkle left-[81%] top-3.5 [animation-delay:2.4s]" />
       </div>
+
+      {/* Duendes que se asoman por los costados (quedan detrás de los ladrillos) */}
+      <DuendesChimenea />
 
     <section
       aria-labelledby="titulo-formulario"

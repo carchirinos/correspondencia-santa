@@ -27,6 +27,12 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 - Botón **"Enviar carta al Polo Norte"** con estado deshabilitado durante la petición y retroalimentación de errores.
 - **Diseño de chimenea navideña:** el panel tiene fondo de ladrillos terracota con juntas negras finas (`.chimney-bricks`), una placa color crema con borde dorado y clavos para el título "Escribe tu carta", y etiquetas oscuras (`.chimney-tag`) del mismo tono que las juntas.
 - **Nieve y humo animados:** una capa de nieve en SVG con montículos, carámbanos y destellos (`.snow-sparkle`) sobresale por los bordes superiores de la chimenea, y bocanadas de humo gris (`.chimney-smoke`) suben en diagonal hacia la derecha sobre el encabezado. Ambas animaciones se desactivan con `prefers-reduced-motion`.
+- **Duendes que se asoman (`src/components/DuendesChimenea.tsx`):** un duende sale desde detrás de la chimenea por el costado izquierdo o derecho (al azar y a distinta altura cada vez), mira al espectador unos 2 segundos parpadeando y se vuelve a esconder. En cada aparición cambia de uniforme (verde, dorado o rojo), tono de piel (claro, moreno o moreno oscuro), fleco de cabello y pecas, sin repetir la misma combinación de uniforme y piel dos veces seguidas.
+
+### Fondo de invierno (`src/components/FondoInvierno.tsx`)
+- Cielo nocturno con estrellas que titilan, bosque de pinos lejano en tres capas con bruma y suelo nevado.
+- 120 copos de nieve cayendo detrás de los paneles, con tamaños, velocidades y vaivén distintos.
+- Todo es decorativo (`aria-hidden`, `pointer-events-none`); la nieve se oculta y las animaciones se detienen con `prefers-reduced-motion`.
 
 ### Postal de Santa (`src/components/BuzonNavideno.tsx`)
 - Al enviar una carta, muestra el estado de carga `"Los elfos están entregando tu carta..."`.
@@ -54,11 +60,13 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
     │   ├── api/
     │   │   └── carta/
     │   │       └── route.ts          # Endpoints GET y POST /api/carta
-    │   ├── globals.css               # Estilos globales: .airmail-border, ladrillos, nieve y humo de la chimenea
+    │   ├── globals.css               # Estilos globales: .airmail-border, chimenea, humo, nieve, estrellas y duendes
     │   ├── layout.tsx                # Layout raíz, metadatos y fuentes
     │   └── page.tsx                  # Interfaz principal en dos paneles
     ├── components/
     │   ├── BuzonNavideno.tsx         # Buzón con pestañas "Postal de Santa" y "Cartas recientes"
+    │   ├── DuendesChimenea.tsx       # Duendes animados que se asoman por los costados de la chimenea
+    │   ├── FondoInvierno.tsx         # Cielo, estrellas, bosque de pinos y nieve cayendo
     │   └── FormularioCarta.tsx       # Formulario en forma de chimenea con chips de sugerencias y validaciones
     └── lib/
         ├── santa.ts                  # Tipos y función generarRespuesta() con plantillas
@@ -112,8 +120,10 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
 - **Respuestas con plantillas prediseñadas (`src/lib/santa.ts`):** por ahora `generarRespuesta({ nombre, ciudad, carta })` selecciona aleatoriamente entre 5 plantillas cálidas en español que mencionan a los elfos, a Rodolfo o al trineo. Se aisló en una sola función para poder sustituirla por una llamada a un modelo de IA sin cambiar los endpoints ni el frontend.
 - **Almacenamiento en memoria (`src/lib/store.ts`):** las cartas se guardan en un arreglo en memoria respaldado por `globalThis` (con un máximo de 50 registros). Esto evita configurar una base de datos en esta primera etapa, aunque implica que las cartas se pierden si se reinicia el servidor o escala a múltiples instancias en Cloud Run.
 - **Validación estricta en API y cliente:** `POST /api/carta` valida tipos, campos no vacíos tras `trim()` y el límite de 500 caracteres antes de generar y almacenar la respuesta.
-- **Diseño de dos paneles centrado y ajustado al alto de pantalla:** en escritorio (`lg` en adelante), la vista principal (`src/app/page.tsx`) ocupa `100dvh` para que todos los controles quepan verticalmente sin scroll de página, con un contenedor `max-w-7xl`, mayor separación central (`lg:gap-12 xl:gap-16`) y cada panel (`max-w-xl mx-auto`) centrado dentro de su mitad de pantalla; en móvil ambos paneles se apilan verticalmente. Para que el formulario quepa sin scroll en pantallas bajas (probado de 1280×720 a 1440×900), el cuadro de la carta no tiene altura fija: ocupa el espacio sobrante y se encoge hasta un mínimo de unas 3 líneas (`lg:flex-1 lg:min-h-[4.5rem]`).
+- **Diseño de dos paneles centrado y ajustado al alto de pantalla:** en escritorio (`lg` en adelante), la vista principal (`src/app/page.tsx`) ocupa `100dvh` para que todos los controles quepan verticalmente sin scroll de página, dividida en dos mitades exactas del ancho de la pantalla (`lg:grid-cols-2 lg:gap-0`, sin contenedor de ancho máximo), con la chimenea centrada en la mitad izquierda y el buzón centrado en la mitad derecha (cada panel `max-w-xl`); en móvil ambos paneles se apilan verticalmente. Para que el formulario quepa sin scroll en pantallas bajas (probado de 1280×720 a 1440×900), el cuadro de la carta no tiene altura fija: ocupa el espacio sobrante y se encoge hasta un mínimo de unas 3 líneas (`lg:flex-1 lg:min-h-[4.5rem]`).
 - **Decoraciones de la chimenea fuera del panel:** la nieve y el humo están en un contenedor envolvente (no dentro de la `<section>` con `overflow-hidden`) para que puedan sobresalir de los bordes; son `aria-hidden` y `pointer-events-none`, así que no afectan la accesibilidad ni los clics.
+- **Valores "aleatorios" deterministas en el fondo:** las posiciones de pinos, estrellas y copos salen de un generador con semilla fija, para que el HTML del servidor y el del navegador coincidan y no haya errores de hidratación. El azar real (lado, altura y aspecto de los duendes) solo se usa en el navegador dentro de `useEffect`.
+- **Duendes detrás de la chimenea:** el duende se dibuja antes de la `<section>` de ladrillos en el mismo contenedor, así que al esconderse queda tapado por la chimenea; solo se desplaza hacia afuera para asomarse.
 - **Salida `standalone` + usuario no-root en Docker:** reduce el tamaño final de la imagen en Cloud Run y mejora la seguridad en tiempo de ejecución (`nextjs:nodejs`).
 
 ---

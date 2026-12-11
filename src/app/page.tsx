@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { BuzonNavideno, type PestanaBuzon } from "@/components/BuzonNavideno";
+import { FondoInvierno } from "@/components/FondoInvierno";
 import { FormularioCarta } from "@/components/FormularioCarta";
 import type { CartaRecord } from "@/lib/santa";
 
@@ -111,8 +112,10 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#FFFDF9_0%,_#FBF6EE_55%,_#F3E8D8_100%)] lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden">
-      <header className="shrink-0 border-b border-[#E7D7C2] bg-[#9B1C2E] text-white shadow-sm">
+    <div className="relative isolate min-h-screen overflow-x-clip bg-[#0B1A33] lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden">
+      <FondoInvierno />
+
+      <header className="relative z-10 shrink-0 border-b border-[#E7D7C2] bg-[#9B1C2E] text-white shadow-sm">
         <div className="mx-auto flex max-w-7xl flex-col gap-1.5 px-4 py-3.5 sm:flex-row lg:py-2.5 sm:items-center sm:justify-between sm:px-6 lg:px-10">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FCE4C8]">
@@ -129,8 +132,10 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:px-6 lg:min-h-0 lg:px-10 lg:py-4">
-        <div className="grid grid-cols-1 gap-6 lg:h-full lg:min-h-0 lg:grid-cols-2 lg:gap-12 xl:gap-16">
+      <main className="relative z-10 w-full flex-1 py-4 lg:min-h-0">
+        {/* Dos mitades exactas de la pantalla; cada panel va centrado en la suya */}
+        <div className="grid grid-cols-1 gap-6 lg:h-full lg:min-h-0 lg:grid-cols-2 lg:gap-0">
+          <div className="flex justify-center px-4 sm:px-6 lg:min-h-0 lg:px-10">
           <FormularioCarta
             nombre={nombre}
             ciudad={ciudad}
@@ -142,6 +147,9 @@ export default function HomePage() {
             onCartaChange={setCarta}
             onSubmit={manejarEnvio}
           />
+          </div>
+
+          <div className="flex justify-center px-4 sm:px-6 lg:min-h-0 lg:px-10">
 
           <BuzonNavideno
             pestanaActiva={pestanaActiva}
@@ -152,6 +160,7 @@ export default function HomePage() {
             cargandoRecientes={cargandoRecientes}
             onSeleccionarCarta={manejarSeleccionCarta}
           />
+          </div>
         </div>
       </main>
     </div>
