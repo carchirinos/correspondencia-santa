@@ -113,7 +113,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#FFFDF9_0%,_#FBF6EE_55%,_#F3E8D8_100%)] lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden">
       <header className="shrink-0 border-b border-[#E7D7C2] bg-[#9B1C2E] text-white shadow-sm">
-        <div className="mx-auto flex max-w-6xl flex-col gap-1.5 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col gap-1.5 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FCE4C8]">
               Servicio Postal del Polo Norte
@@ -129,8 +129,8 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-4 sm:px-6 lg:min-h-0 lg:px-8 lg:py-5">
-        <div className="grid grid-cols-1 gap-5 lg:h-full lg:min-h-0 lg:grid-cols-2 lg:gap-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:px-6 lg:min-h-0 lg:px-10 lg:py-5">
+        <div className="grid grid-cols-1 gap-6 lg:h-full lg:min-h-0 lg:grid-cols-2 lg:gap-12 xl:gap-16">
           <FormularioCarta
             nombre={nombre}
             ciudad={ciudad}

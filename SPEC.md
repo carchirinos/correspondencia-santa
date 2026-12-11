@@ -110,6 +110,7 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
 - **Respuestas con plantillas prediseñadas (`src/lib/santa.ts`):** por ahora `generarRespuesta({ nombre, ciudad, carta })` selecciona aleatoriamente entre 5 plantillas cálidas en español que mencionan a los elfos, a Rodolfo o al trineo. Se aisló en una sola función para poder sustituirla por una llamada a un modelo de IA sin cambiar los endpoints ni el frontend.
 - **Almacenamiento en memoria (`src/lib/store.ts`):** las cartas se guardan en un arreglo en memoria respaldado por `globalThis` (con un máximo de 50 registros). Esto evita configurar una base de datos en esta primera etapa, aunque implica que las cartas se pierden si se reinicia el servidor o escala a múltiples instancias en Cloud Run.
 - **Validación estricta en API y cliente:** `POST /api/carta` valida tipos, campos no vacíos tras `trim()` y el límite de 500 caracteres antes de generar y almacenar la respuesta.
+- **Diseño de dos paneles centrado y ajustado al alto de pantalla:** en escritorio (`lg` en adelante), la vista principal (`src/app/page.tsx`) ocupa `100dvh` para que todos los controles quepan verticalmente sin scroll de página, con un contenedor `max-w-7xl`, mayor separación central (`lg:gap-12 xl:gap-16`) y cada panel (`max-w-xl mx-auto`) centrado dentro de su mitad de pantalla; en móvil ambos paneles se apilan verticalmente.
 - **Salida `standalone` + usuario no-root en Docker:** reduce el tamaño final de la imagen en Cloud Run y mejora la seguridad en tiempo de ejecución (`nextjs:nodejs`).
 
 ---

@@ -37,7 +37,7 @@ export function BuzonNavideno({
   return (
     <section
       aria-labelledby="titulo-buzon"
-      className="flex flex-col rounded-3xl border border-[#E5D5C0] bg-white p-5 shadow-sm sm:p-6 lg:h-full lg:min-h-0"
+      className="mx-auto flex w-full max-w-xl flex-col rounded-3xl border border-[#E5D5C0] bg-white p-5 shadow-sm sm:p-6 lg:h-full lg:min-h-0"
     >
       <div className="mb-4 flex shrink-0 flex-col gap-3 border-b border-[#F1E6D6] pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
