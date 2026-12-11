@@ -12,7 +12,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 
 - **Framework:** Next.js `16.5.1` (App Router, salida `standalone`)
 - **UI & Lenguaje:** React `19.3.1`, TypeScript `^5`
-- **Estilos:** Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`) y tipografías `Fraunces` + `Plus_Jakarta_Sans` (`next/font/google`)
+- **Estilos:** Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`) y tipografías `Fraunces` + `Plus_Jakarta_Sans` + `Parisienne` (manuscrita, clase `font-pluma`) vía `next/font/google`
 - **Linting:** ESLint (`eslint-config-next`)
 - **Contenedorización y despliegue:** Docker multi-etapa (`node:22-alpine`) en puerto `8080` (`0.0.0.0`), compatible con Google Cloud Run
 
@@ -42,6 +42,12 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 ### Postal de Santa (`src/components/BuzonNavideno.tsx`)
 - Al enviar una carta, muestra el estado de carga `"Los elfos están entregando tu carta..."`.
 - Al recibir la respuesta de `POST /api/carta`, despliega una postal navideña con borde tipo correo aéreo (`.airmail-border`), sello oficial del Polo Norte, nombre y ciudad del destinatario, fecha de recepción y el mensaje firmado por Santa Claus.
+
+### Escritorio de madera y papel antiguo (`BuzonNavideno.tsx` + `globals.css`)
+- El fondo del panel del buzón es un escritorio de caoba rojiza pulida (`.escritorio-madera`), sin tablones: vetas suaves generadas con un filtro SVG, brillo diagonal de barniz y bordes más oscuros. Sobre la madera, el título y el subtítulo del buzón van en crema (mismos tonos del encabezado) para leerse bien.
+- Sobre el escritorio, la postal, la vista vacía y cada tarjeta de "Cartas recientes" son hojas de papel antiguo amarillento (`.papel-antiguo-claro`): manchas de edad, textura de fibras y bordes tostados, con sombra para que parezcan apoyadas en la madera. La clase `.papel-antiguo` (versión con borde y sombra exterior) queda disponible para otros paneles.
+- El destinatario, la respuesta de Santa y los extractos de "Cartas recientes" usan letra manuscrita `Parisienne` con efecto de tinta de tintero (`.tinta`: marrón casi negro con un leve corrido). El sello oficial parece una estampilla ligeramente inclinada.
+- En la línea de la firma "Santa Claus", alineado a la derecha sobre "Taller de Santa Claus" del pie, aparece un sello de cera roja derretida con la cara de Santa en relieve (`src/components/SelloDeCera.tsx`, SVG original). La firma se separa de la última línea de la respuesta en el componente, sin modificar `src/lib/santa.ts`.
 
 ### Cartas recientes (`src/components/BuzonNavideno.tsx` + `GET /api/carta`)
 - Segunda pestaña del buzón que consulta `GET /api/carta` al cargar la página y se actualiza con cada envío exitoso.
@@ -73,6 +79,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
     │   ├── DuendesChimenea.tsx       # Duendes animados que se asoman por los costados de la chimenea
     │   ├── FondoInvierno.tsx         # Cielo, estrellas, bosque de pinos y nieve cayendo
     │   ├── MusicaNavidena.tsx        # Jingle Bells sintetizada con Web Audio y botón para apagarla
+    │   ├── SelloDeCera.tsx           # Sello de cera roja con la cara de Santa junto a la firma
     │   └── FormularioCarta.tsx       # Formulario en forma de chimenea con chips de sugerencias y validaciones
     └── lib/
         ├── santa.ts                  # Tipos y función generarRespuesta() con plantillas

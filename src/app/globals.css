@@ -3,6 +3,7 @@
 @theme inline {
   --font-sans: var(--font-sans);
   --font-serif: var(--font-serif);
+  --font-pluma: var(--font-pluma);
 }
 
 .airmail-border {
@@ -198,4 +199,59 @@
   .nota-musical {
     animation: none;
   }
+}
+
+/* Papel antiguo amarillento: manchas de edad, textura de fibras y bordes tostados */
+.papel-antiguo,
+.papel-antiguo-claro {
+  background-color: #ecd8ab;
+  background-image:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 246, 220, 0.6), transparent 65%),
+    radial-gradient(ellipse at 12% 88%, rgba(140, 90, 30, 0.2), transparent 38%),
+    radial-gradient(ellipse at 90% 10%, rgba(140, 90, 30, 0.16), transparent 32%),
+    radial-gradient(circle at 78% 72%, rgba(150, 100, 40, 0.1), transparent 18%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.28 0 0 0 0 0.1 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.papel-antiguo {
+  border: 1px solid #a9844c;
+  box-shadow:
+    inset 0 0 50px rgba(120, 72, 22, 0.45),
+    inset 0 0 8px rgba(90, 52, 18, 0.55),
+    0 12px 32px -10px rgba(0, 0, 0, 0.6);
+}
+
+.papel-antiguo-claro {
+  background-color: #f3e4bf;
+  box-shadow: inset 0 0 26px rgba(130, 82, 28, 0.3);
+}
+
+/* Tinta de tintero: marrón casi negro con un leve corrido en los bordes */
+.tinta {
+  color: #2b1a10;
+  text-shadow:
+    0 0 0.6px rgba(43, 26, 16, 0.7),
+    0.3px 0.3px 0.4px rgba(43, 26, 16, 0.35);
+}
+
+/* Escritorio de caoba rojiza pulida: vetas suaves y brillo de barniz, sin tablones */
+.escritorio-madera {
+  background-color: #8e3b22;
+  background-image:
+    linear-gradient(
+      125deg,
+      rgba(255, 205, 170, 0.22) 0%,
+      rgba(255, 205, 170, 0.06) 22%,
+      transparent 40%,
+      transparent 62%,
+      rgba(255, 190, 150, 0.1) 76%,
+      transparent 92%
+    ),
+    radial-gradient(ellipse at 50% 35%, rgba(200, 95, 55, 0.35), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='300'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.003 0.07' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.07 0 0 0 0 0.02 0 0 0 0.6 -0.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
+  border: 1px solid #5a2412;
+  box-shadow:
+    inset 0 0 45px rgba(45, 12, 4, 0.55),
+    inset 0 1px 0 rgba(255, 200, 165, 0.35),
+    0 12px 32px -10px rgba(0, 0, 0, 0.65);
 }

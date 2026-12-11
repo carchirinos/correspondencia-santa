@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { Fraunces, Parisienne, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 const fraunces = Fraunces({
   variable: "--font-serif",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// Letra manuscrita de pluma para las cartas del buzón
+const parisienne = Parisienne({
+  variable: "--font-pluma",
+  weight: "400",
   subsets: ["latin"],
   display: "swap",
 });
@@ -24,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${fraunces.variable} ${plusJakarta.variable} h-full antialiased`}
+      className={`${fraunces.variable} ${parisienne.variable} ${plusJakarta.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#FBF6EE] text-[#241914] font-sans">
         {children}

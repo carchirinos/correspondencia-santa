@@ -1,6 +1,7 @@
 "use client";
 
 import type { CartaRecord } from "@/lib/santa";
+import { SelloDeCera } from "@/components/SelloDeCera";
 
 export type PestanaBuzon = "postal" | "recientes";
 
@@ -37,17 +38,17 @@ export function BuzonNavideno({
   return (
     <section
       aria-labelledby="titulo-buzon"
-      className="mx-auto flex w-full max-w-xl flex-col rounded-3xl border border-[#E5D5C0] bg-white p-5 shadow-sm sm:p-6 lg:h-full lg:min-h-0"
+      className="escritorio-madera mx-auto flex w-full max-w-xl flex-col rounded-xl p-5 sm:p-6 lg:h-full lg:min-h-0"
     >
-      <div className="mb-4 flex shrink-0 flex-col gap-3 border-b border-[#F1E6D6] pb-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-4 flex shrink-0 flex-col gap-3 border-b border-[#F3D2B4]/20 pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2
             id="titulo-buzon"
-            className="font-serif text-xl font-bold text-[#9B1C2E] sm:text-2xl"
+            className="font-serif text-xl font-bold text-[#FCE4C8] drop-shadow-[0_1px_1px_rgba(40,10,4,0.6)] sm:text-2xl"
           >
             Buzón Postal Navideño
           </h2>
-          <p className="mt-0.5 text-xs text-[#5C4A42] sm:text-sm">
+          <p className="mt-0.5 text-xs font-medium text-[#F2DFCE] sm:text-sm">
             Recibe tu postal sellada o explora cartas recientes.
           </p>
         </div>
@@ -55,7 +56,7 @@ export function BuzonNavideno({
         <div
           role="tablist"
           aria-label="Vistas del buzón"
-          className="inline-flex shrink-0 rounded-xl bg-[#F6EDE0] p-1"
+          className="inline-flex shrink-0 rounded-xl bg-[#F3E4BF] p-1 shadow-[0_2px_5px_rgba(40,10,4,0.45)] ring-1 ring-[#5A2412]/50"
         >
           <button
             type="button"
@@ -90,9 +91,9 @@ export function BuzonNavideno({
         <div
           role="status"
           aria-live="polite"
-          className="flex flex-1 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D9C5AE] bg-[#FFFDF8] px-6 py-10 text-center"
+          className="flex flex-1 flex-col items-center justify-center rounded-2xl papel-antiguo-claro border-2 border-dashed border-[#B8925A]/70 px-6 py-10 text-center shadow-[0_4px_10px_rgba(50,28,10,0.4)]"
         >
-          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#FDF1EC] text-3xl animate-bounce">
+          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#F8EBCB] text-3xl animate-bounce">
             🧝
           </div>
           <p className="font-serif text-lg font-bold text-[#184E3A] sm:text-xl">
@@ -106,22 +107,22 @@ export function BuzonNavideno({
       ) : pestanaActiva === "postal" ? (
         postalActual ? (
           <div className="flex-1 min-h-0 overflow-y-auto pr-0.5">
-            <div className="airmail-border rounded-2xl p-1.5 shadow-sm">
-              <article className="rounded-[13px] bg-[#FFFDF8] p-4 sm:p-5">
-                <div className="mb-3.5 flex flex-wrap items-start justify-between gap-3 border-b border-[#E8D8C3] pb-3">
+            <div className="airmail-border rounded-2xl p-1.5 shadow-[0_6px_16px_rgba(50,28,10,0.5)]">
+              <article className="papel-antiguo-claro rounded-[13px] p-4 sm:p-5">
+                <div className="mb-3 flex flex-wrap items-start justify-between gap-3 border-b border-[#B8925A]/40 pb-2.5">
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-widest text-[#184E3A]">
                       Correo Aéreo • Polo Norte
                     </p>
-                    <p className="mt-0.5 font-serif text-base font-bold text-[#241914] sm:text-lg">
+                    <p className="tinta mt-1 font-pluma text-2xl leading-tight sm:text-[26px]">
                       Para: {postalActual.nombre}
                     </p>
-                    <p className="text-xs font-medium text-[#5C4A42] sm:text-sm">
+                    <p className="tinta font-pluma text-lg leading-tight text-[#4A3222] sm:text-xl">
                       Destino: {postalActual.ciudad}
                     </p>
                   </div>
 
-                  <div className="flex flex-col items-center justify-center rounded-xl border-2 border-[#9B1C2E]/70 bg-[#FDF1EC] px-2.5 py-1.5 text-center">
+                  <div className="flex rotate-3 flex-col items-center justify-center rounded-md border-2 border-dashed border-[#9B1C2E]/70 bg-[#F7E6C4] px-2.5 py-1.5 text-center shadow-[0_1px_3px_rgba(90,55,20,0.35)]">
                     <span className="text-lg" aria-hidden="true">
                       🎄
                     </span>
@@ -134,11 +135,9 @@ export function BuzonNavideno({
                   </div>
                 </div>
 
-                <div className="whitespace-pre-line font-serif text-sm leading-relaxed text-[#241914] sm:text-[15px]">
-                  {postalActual.respuesta}
-                </div>
+                <CuerpoConFirma respuesta={postalActual.respuesta} />
 
-                <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#F1E6D6] pt-2.5 text-xs text-[#5C4A42]">
+                <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#B8925A]/40 pt-2.5 text-xs text-[#5A4130]">
                   <span>Recibida: {formatearFecha(postalActual.fecha)}</span>
                   <span className="font-semibold text-[#184E3A]">
                     ★ Taller de Santa Claus
@@ -148,25 +147,25 @@ export function BuzonNavideno({
             </div>
           </div>
         ) : (
-          <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#DFCDB6] bg-[#FFFDF8] px-6 py-10 text-center">
-            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#EEF6F2] text-3xl">
+          <div className="flex flex-1 flex-col items-center justify-center rounded-2xl papel-antiguo-claro border-2 border-dashed border-[#B8925A]/70 px-6 py-10 text-center shadow-[0_4px_10px_rgba(50,28,10,0.4)]">
+            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#F8EBCB] text-3xl ring-1 ring-[#B8925A]/40">
               📮
             </div>
             <h3 className="font-serif text-lg font-bold text-[#241914] sm:text-xl">
               Tu postal de Santa aparecerá aquí
             </h3>
-            <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-[#5C4A42] sm:text-sm">
+            <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-[#5A4130] sm:text-sm">
               Completa el formulario de la izquierda y envíalo al Polo Norte
               para recibir una respuesta especial de Santa Claus.
             </p>
           </div>
         )
       ) : cargandoRecientes ? (
-        <div className="flex flex-1 items-center justify-center py-10 text-sm font-medium text-[#5C4A42]">
+        <div className="flex flex-1 items-center justify-center py-10 text-sm font-semibold text-[#F2DFCE]">
           Cargando cartas recientes del buzón...
         </div>
       ) : cartasRecientes.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#DFCDB6] bg-[#FFFDF8] px-6 py-10 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center rounded-2xl papel-antiguo-claro border-2 border-dashed border-[#B8925A]/70 px-6 py-10 text-center shadow-[0_4px_10px_rgba(50,28,10,0.4)]">
           <p className="font-serif text-lg font-bold text-[#241914]">
             El buzón aún está esperando la primera carta
           </p>
@@ -181,22 +180,22 @@ export function BuzonNavideno({
               <button
                 type="button"
                 onClick={() => onSeleccionarCarta(item)}
-                className="w-full rounded-2xl border border-[#E6D6C2] bg-[#FFFDF9] p-3.5 text-left transition hover:border-[#9B1C2E]/50 hover:bg-[#FDF7F0] focus:outline-none focus:ring-2 focus:ring-[#9B1C2E]/30"
+                className="papel-antiguo-claro w-full rounded-xl border border-[#C9A86E]/70 p-3.5 text-left shadow-[0_3px_8px_rgba(50,28,10,0.4)] transition hover:-translate-y-0.5 hover:border-[#9B1C2E]/50 focus:outline-none focus:ring-2 focus:ring-[#9B1C2E]/30"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="font-serif text-sm font-bold text-[#184E3A] sm:text-base">
                       {item.nombre}
                     </span>
-                    <span className="rounded-full bg-[#F3E7D7] px-2.5 py-0.5 text-xs font-medium text-[#4D3B32]">
+                    <span className="rounded-full bg-[#E6CF9F] px-2.5 py-0.5 text-xs font-medium text-[#4A3222]">
                       {item.ciudad}
                     </span>
                   </div>
-                  <span className="text-xs text-[#6E5B52]">
+                  <span className="text-xs text-[#6B4E36]">
                     {formatearFecha(item.fecha)}
                   </span>
                 </div>
-                <p className="mt-1.5 line-clamp-2 text-xs text-[#3D2C24] sm:text-sm">
+                <p className="tinta mt-1 line-clamp-2 font-pluma text-lg leading-snug">
                   “{item.carta}”
                 </p>
                 <span className="mt-1.5 inline-block text-xs font-semibold text-[#9B1C2E]">
@@ -208,5 +207,26 @@ export function BuzonNavideno({
         </ul>
       )}
     </section>
+  );
+}
+
+// Separa la última línea ("Santa Claus") para poner el sello de cera a su derecha
+function CuerpoConFirma({ respuesta }: { respuesta: string }) {
+  const lineas = respuesta.trimEnd().split("\n");
+  const ultima = lineas[lineas.length - 1]?.trim() ?? "";
+  const tieneFirma = lineas.length > 1 && /santa/i.test(ultima) && ultima.length <= 40;
+  const cuerpo = tieneFirma ? lineas.slice(0, -1).join("\n") : respuesta;
+
+  return (
+    <div className="tinta font-pluma text-[21px] leading-[1.45] sm:text-[22px]">
+      <div className="whitespace-pre-line">{cuerpo}</div>
+      <div className="mt-1 flex items-center justify-between gap-4">
+        {tieneFirma && (
+          <span className="text-[30px] leading-none sm:text-[32px]">{ultima}</span>
+        )}
+        {/* Alineado a la derecha, sobre "Taller de Santa Claus" del pie */}
+        <SelloDeCera className="mr-6 h-[78px] w-[78px] shrink-0 -rotate-6 sm:mr-8" />
+      </div>
+    </div>
   );
 }
