@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { BuzonNavideno, type PestanaBuzon } from "@/components/BuzonNavideno";
 import { FondoInvierno } from "@/components/FondoInvierno";
 import { FormularioCarta } from "@/components/FormularioCarta";
+import { MusicaNavidena } from "@/components/MusicaNavidena";
 import type { CartaRecord } from "@/lib/santa";
 
 export default function HomePage() {
@@ -125,9 +126,12 @@ export default function HomePage() {
               La Correspondencia de Santa
             </h1>
           </div>
-          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-medium text-[#FFF8F0] sm:text-sm">
-            <span aria-hidden="true">❄️</span>
-            <span>Taller de Cartas Abierto</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <MusicaNavidena />
+            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-medium text-[#FFF8F0] sm:text-sm">
+              <span aria-hidden="true">❄️</span>
+              <span>Taller de Cartas Abierto</span>
+            </div>
           </div>
         </div>
       </header>

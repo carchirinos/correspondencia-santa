@@ -177,3 +177,25 @@
     animation: none;
   }
 }
+
+/* Campanita del botón de música: se balancea mientras suena */
+.nota-musical {
+  display: inline-block;
+  transform-origin: 50% 10%;
+  animation: campanita 1.2s ease-in-out infinite;
+}
+
+@keyframes campanita {
+  0%, 100% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nota-musical {
+    animation: none;
+  }
+}

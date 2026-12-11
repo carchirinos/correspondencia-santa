@@ -29,9 +29,14 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 - **Nieve y humo animados:** una capa de nieve en SVG con montículos, carámbanos y destellos (`.snow-sparkle`) sobresale por los bordes superiores de la chimenea, y bocanadas de humo gris (`.chimney-smoke`) suben en diagonal hacia la derecha sobre el encabezado. Ambas animaciones se desactivan con `prefers-reduced-motion`.
 - **Duendes que se asoman (`src/components/DuendesChimenea.tsx`):** un duende sale desde detrás de la chimenea por el costado izquierdo o derecho (al azar y a distinta altura cada vez), mira al espectador unos 2 segundos parpadeando y se vuelve a esconder. En cada aparición cambia de uniforme (verde, dorado o rojo), tono de piel (claro, moreno o moreno oscuro), fleco de cabello y pecas, sin repetir la misma combinación de uniforme y piel dos veces seguidas.
 
+### Música navideña (`src/components/MusicaNavidena.tsx`)
+- "Jingle Bells" (dominio público) sintetizada con la Web Audio API, sin archivos de audio: melodía con tono de campanita, bajo suave y cascabeles, en bucle y a volumen bajo (pico aproximado de -20 dBFS).
+- Como los navegadores no permiten sonido sin interacción, empieza con el primer clic o tecla en la página, salvo que el usuario la haya apagado antes.
+- Botón **"Música: sí / no"** en el encabezado para apagarla o encenderla; la preferencia se guarda en `localStorage` (`musica-navidena`). Se pausa cuando la pestaña no está visible.
+
 ### Fondo de invierno (`src/components/FondoInvierno.tsx`)
 - Cielo nocturno con estrellas que titilan, bosque de pinos lejano en tres capas con bruma y suelo nevado.
-- 120 copos de nieve cayendo detrás de los paneles, con tamaños, velocidades y vaivén distintos.
+- 230 copos de nieve cayendo detrás de los paneles, con tamaños, velocidades y vaivén distintos.
 - Todo es decorativo (`aria-hidden`, `pointer-events-none`); la nieve se oculta y las animaciones se detienen con `prefers-reduced-motion`.
 
 ### Postal de Santa (`src/components/BuzonNavideno.tsx`)
@@ -67,6 +72,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
     │   ├── BuzonNavideno.tsx         # Buzón con pestañas "Postal de Santa" y "Cartas recientes"
     │   ├── DuendesChimenea.tsx       # Duendes animados que se asoman por los costados de la chimenea
     │   ├── FondoInvierno.tsx         # Cielo, estrellas, bosque de pinos y nieve cayendo
+    │   ├── MusicaNavidena.tsx        # Jingle Bells sintetizada con Web Audio y botón para apagarla
     │   └── FormularioCarta.tsx       # Formulario en forma de chimenea con chips de sugerencias y validaciones
     └── lib/
         ├── santa.ts                  # Tipos y función generarRespuesta() con plantillas

@@ -56,11 +56,11 @@ const ESTRELLAS = (() => {
 
 const COPOS = (() => {
   const azar = crearAleatorio(2026);
-  return Array.from({ length: 120 }, () => {
+  return Array.from({ length: 230 }, () => {
     const duracion = 9 + azar() * 12;
     return {
       x: r1(azar() * 100),
-      tam: r1(2.5 + azar() * 4.5),
+      tam: r1(2.5 + azar() * 5),
       duracion: r1(duracion),
       retraso: r1(-azar() * duracion),
       deriva: Math.round(-40 + azar() * 80),
