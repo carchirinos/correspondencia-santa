@@ -31,10 +31,18 @@
   background-repeat: no-repeat, no-repeat, repeat;
 }
 
-/* Etiqueta oscura sobre los ladrillos (mismo tono que las juntas) */
-.chimney-tag {
-  background-color: rgba(18, 11, 9, 0.82);
+/* Etiquetas del formulario sobre los ladrillos: texto crema sin fondo,
+   con sombra oscura para que se lea sobre las juntas; ícono dorado. */
+.chimney-label {
   color: #fff4e4;
+  text-shadow:
+    0 1px 2px rgba(10, 5, 4, 0.95),
+    0 0 6px rgba(10, 5, 4, 0.75);
+}
+
+.chimney-label-icon {
+  color: #f6d365;
+  filter: drop-shadow(0 1px 1.5px rgba(10, 5, 4, 0.95));
 }
 
 /* Humo de la chimenea: bocanadas que suben, crecen y se desvanecen */

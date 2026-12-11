@@ -1,6 +1,6 @@
 "use client";
 
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { DuendesChimenea } from "@/components/DuendesChimenea";
 
 const SUGERENCIAS_RAPIDAS = [
@@ -165,8 +165,9 @@ export function FormularioCarta({
               <div>
                 <label
                   htmlFor="nombre"
-                  className="mb-1 inline-block rounded-md chimney-tag px-2 py-0.5 text-xs font-semibold sm:text-sm"
+                  className="mb-1.5 flex items-center gap-1.5 chimney-label text-xs font-bold uppercase tracking-wider sm:text-[13px]"
                 >
+                  <IconoPersona />
                   Tu nombre
                 </label>
                 <input
@@ -186,8 +187,9 @@ export function FormularioCarta({
               <div>
                 <label
                   htmlFor="ciudad"
-                  className="mb-1 inline-block rounded-md chimney-tag px-2 py-0.5 text-xs font-semibold sm:text-sm"
+                  className="mb-1.5 flex items-center gap-1.5 chimney-label text-xs font-bold uppercase tracking-wider sm:text-[13px]"
                 >
+                  <IconoUbicacion />
                   Tu ciudad
                 </label>
                 <input
@@ -206,18 +208,19 @@ export function FormularioCarta({
             </div>
 
             <div className="flex flex-col lg:min-h-0 lg:flex-1">
-              <div className="mb-1 flex items-center justify-between gap-2">
+              <div className="mb-1.5 flex items-center justify-between gap-2">
                 <label
                   htmlFor="carta"
-                  className="inline-block rounded-md chimney-tag px-2 py-0.5 text-xs font-semibold sm:text-sm"
+                  className="flex items-center gap-1.5 chimney-label text-xs font-bold uppercase tracking-wider sm:text-[13px]"
                 >
+                  <IconoSobre />
                   Tu carta para Santa
                 </label>
                 <span
-                  className={`rounded-md chimney-tag px-2 py-0.5 text-xs font-semibold ${
+                  className={`chimney-label text-xs font-medium tabular-nums ${
                     caracteresRestantes <= 40
-                      ? "text-[#FFD1D6]"
-                      : "text-[#FCEBD9]"
+                      ? "!text-[#FFB3BC]"
+                      : "!text-[#E9D3BC]"
                   }`}
                 >
                   {carta.length}/{MAX_CARTA_LENGTH} caracteres
@@ -238,7 +241,8 @@ export function FormularioCarta({
             </div>
 
             <div>
-              <p className="mb-1.5 inline-block rounded-md chimney-tag px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider">
+              <p className="mb-1.5 flex items-center gap-1.5 chimney-label text-[11px] font-bold uppercase tracking-wider sm:text-xs">
+                <IconoDestello />
                 Sugerencias rápidas
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -290,5 +294,58 @@ export function FormularioCarta({
       </div>
     </section>
     </div>
+  );
+}
+
+// Íconos de línea para las etiquetas del formulario (dorado, como el borde de la placa)
+function IconoBase({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="chimney-label-icon h-4 w-4 shrink-0"
+    >
+      {children}
+    </svg>
+  );
+}
+
+function IconoPersona() {
+  return (
+    <IconoBase>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
+    </IconoBase>
+  );
+}
+
+function IconoUbicacion() {
+  return (
+    <IconoBase>
+      <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </IconoBase>
+  );
+}
+
+function IconoSobre() {
+  return (
+    <IconoBase>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+    </IconoBase>
+  );
+}
+
+function IconoDestello() {
+  return (
+    <IconoBase>
+      <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" />
+    </IconoBase>
   );
 }
