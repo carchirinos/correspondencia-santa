@@ -111,26 +111,26 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#FFFDF9_0%,_#FBF6EE_55%,_#F3E8D8_100%)]">
-      <header className="border-b border-[#E7D7C2] bg-[#9B1C2E] text-white shadow-sm">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#FFFDF9_0%,_#FBF6EE_55%,_#F3E8D8_100%)] lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden">
+      <header className="shrink-0 border-b border-[#E7D7C2] bg-[#9B1C2E] text-white shadow-sm">
+        <div className="mx-auto flex max-w-6xl flex-col gap-1.5 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#FCE4C8]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FCE4C8]">
               Servicio Postal del Polo Norte
             </p>
-            <h1 className="mt-1 font-serif text-3xl font-bold tracking-tight sm:text-4xl">
+            <h1 className="font-serif text-2xl font-bold tracking-tight sm:text-3xl">
               La Correspondencia de Santa
             </h1>
           </div>
-          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-sm font-medium text-[#FFF8F0]">
+          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-medium text-[#FFF8F0] sm:text-sm">
             <span aria-hidden="true">❄️</span>
             <span>Taller de Cartas Abierto</span>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:gap-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-4 sm:px-6 lg:min-h-0 lg:px-8 lg:py-5">
+        <div className="grid grid-cols-1 gap-5 lg:h-full lg:min-h-0 lg:grid-cols-2 lg:gap-6">
           <FormularioCarta
             nombre={nombre}
             ciudad={ciudad}
