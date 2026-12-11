@@ -1,0 +1,201 @@
+"use client";
+
+import type { FormEvent } from "react";
+
+const SUGERENCIAS_RAPIDAS = [
+  "Deseo mucha salud, paz y alegría para toda mi familia esta Navidad.",
+  "Este año me esforcé mucho y me gustaría recibir un libro de aventuras.",
+  "¿Cómo están Rodolfo y los elfos en el taller del Polo Norte?",
+  "Quiero agradecer por los momentos felices de este año y desear felices fiestas.",
+];
+
+const MAX_CARTA_LENGTH = 500;
+
+interface FormularioCartaProps {
+  nombre: string;
+  ciudad: string;
+  carta: string;
+  enviando: boolean;
+  error: string | null;
+  onNombreChange: (valor: string) => void;
+  onCiudadChange: (valor: string) => void;
+  onCartaChange: (valor: string) => void;
+  onSubmit: (e: FormEvent<HTMLFormElement>) => void;
+}
+
+export function FormularioCarta({
+  nombre,
+  ciudad,
+  carta,
+  enviando,
+  error,
+  onNombreChange,
+  onCiudadChange,
+  onCartaChange,
+  onSubmit,
+}: FormularioCartaProps) {
+  const caracteresRestantes = MAX_CARTA_LENGTH - carta.length;
+
+  function aplicarSugerencia(sugerencia: string) {
+    if (!carta.trim()) {
+      onCartaChange(sugerencia.slice(0, MAX_CARTA_LENGTH));
+      return;
+    }
+
+    const separador = carta.endsWith(" ") || carta.endsWith("\n") ? "" : " ";
+    const combinada = `${carta}${separador}${sugerencia}`;
+    onCartaChange(combinada.slice(0, MAX_CARTA_LENGTH));
+  }
+
+  return (
+    <section
+      aria-labelledby="titulo-formulario"
+      className="rounded-3xl border border-[#E5D5C0] bg-white p-6 shadow-sm sm:p-8"
+    >
+      <div className="mb-6 flex items-start justify-between gap-4 border-b border-[#F1E6D6] pb-4">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDF1EC] px-3 py-1 text-xs font-semibold tracking-wide text-[#9B1C2E]">
+            ✉️ Correo Directo al Polo Norte
+          </span>
+          <h2
+            id="titulo-formulario"
+            className="mt-2 font-serif text-2xl font-bold text-[#184E3A] sm:text-3xl"
+          >
+            Escribe tu carta
+          </h2>
+          <p className="mt-1 text-sm text-[#5C4A42]">
+            Cuéntale a Santa tus deseos navideños. Los elfos responderán en
+            seguida.
+          </p>
+        </div>
+      </div>
+
+      <form onSubmit={onSubmit} className="space-y-5" noValidate>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="nombre"
+              className="mb-1.5 block text-sm font-semibold text-[#241914]"
+            >
+              Tu nombre
+            </label>
+            <input
+              id="nombre"
+              name="nombre"
+              type="text"
+              required
+              maxLength={80}
+              value={nombre}
+              onChange={(e) => onNombreChange(e.target.value)}
+              placeholder="Ej. Sofía Ramírez"
+              disabled={enviando}
+              className="w-full rounded-xl border border-[#D9C5AE] bg-[#FFFDF9] px-4 py-2.5 text-base text-[#241914] placeholder:text-[#8E7A6E] focus:border-[#9B1C2E] focus:outline-none focus:ring-2 focus:ring-[#9B1C2E]/20 disabled:opacity-60"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="ciudad"
+              className="mb-1.5 block text-sm font-semibold text-[#241914]"
+            >
+              Tu ciudad
+            </label>
+            <input
+              id="ciudad"
+              name="ciudad"
+              type="text"
+              required
+              maxLength={80}
+              value={ciudad}
+              onChange={(e) => onCiudadChange(e.target.value)}
+              placeholder="Ej. Guadalajara"
+              disabled={enviando}
+              className="w-full rounded-xl border border-[#D9C5AE] bg-[#FFFDF9] px-4 py-2.5 text-base text-[#241914] placeholder:text-[#8E7A6E] focus:border-[#9B1C2E] focus:outline-none focus:ring-2 focus:ring-[#9B1C2E]/20 disabled:opacity-60"
+            />
+          </div>
+        </div>
+
+        <div>
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <label
+              htmlFor="carta"
+              className="block text-sm font-semibold text-[#241914]"
+            >
+              Tu carta para Santa
+            </label>
+            <span
+              className={`text-xs font-medium ${
+                caracteresRestantes <= 40
+                  ? "text-[#9B1C2E]"
+                  : "text-[#5C4A42]"
+              }`}
+            >
+              {carta.length}/{MAX_CARTA_LENGTH} caracteres
+            </span>
+          </div>
+          <textarea
+            id="carta"
+            name="carta"
+            required
+            rows={5}
+            maxLength={MAX_CARTA_LENGTH}
+            value={carta}
+            onChange={(e) => onCartaChange(e.target.value)}
+            placeholder="Querido Santa, este año me gustaría..."
+            disabled={enviando}
+            className="w-full resize-y rounded-xl border border-[#D9C5AE] bg-[#FFFDF9] px-4 py-3 text-base leading-relaxed text-[#241914] placeholder:text-[#8E7A6E] focus:border-[#9B1C2E] focus:outline-none focus:ring-2 focus:ring-[#9B1C2E]/20 disabled:opacity-60"
+          />
+        </div>
+
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#5C4A42]">
+            Sugerencias rápidas
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {SUGERENCIAS_RAPIDAS.map((sugerencia) => (
+              <button
+                key={sugerencia}
+                type="button"
+                disabled={enviando}
+                onClick={() => aplicarSugerencia(sugerencia)}
+                className="rounded-full border border-[#DEC9AE] bg-[#FBF6EE] px-3 py-1.5 text-left text-xs font-medium text-[#3D2C24] transition hover:border-[#184E3A] hover:bg-[#EEF6F2] hover:text-[#184E3A] focus:outline-none focus:ring-2 focus:ring-[#184E3A]/30 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                + {sugerencia}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {error && (
+          <div
+            role="alert"
+            className="rounded-xl border border-[#E7B5BC] bg-[#FDF1F2] px-4 py-3 text-sm font-medium text-[#8B1626]"
+          >
+            {error}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={enviando}
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#9B1C2E] px-6 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-[#821625] focus:outline-none focus:ring-2 focus:ring-[#9B1C2E] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-65"
+        >
+          {enviando ? (
+            <>
+              <span
+                aria-hidden="true"
+                className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+              />
+              Enviando al Polo Norte...
+            </>
+          ) : (
+            <>
+              <span aria-hidden="true">🛷</span>
+              Enviar carta al Polo Norte
+            </>
+          )}
+        </button>
+      </form>
+    </section>
+  );
+}
