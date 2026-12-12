@@ -504,3 +504,32 @@
     animation: none;
   }
 }
+
+/* Mono de nieve de la escena "North Pole": el brazo derecho saluda */
+.mono-saluda {
+  transform-box: view-box;
+  transform-origin: 270px 124px;
+  animation: mono-saluda 2.4s ease-in-out infinite;
+}
+
+@keyframes mono-saluda {
+  0%,
+  55%,
+  100% {
+    transform: rotate(0deg);
+  }
+  65%,
+  85% {
+    transform: rotate(-14deg);
+  }
+  75%,
+  95% {
+    transform: rotate(6deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mono-saluda {
+    animation: none;
+  }
+}

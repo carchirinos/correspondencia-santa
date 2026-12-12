@@ -5,6 +5,7 @@ import type { CartaRecord } from "@/lib/santa";
 import { SelloDeCera } from "@/components/SelloDeCera";
 import { ElfoMensajero } from "@/components/ElfoMensajero";
 import { VozDeSanta } from "@/components/VozDeSanta";
+import { EscenaPoloNorte } from "@/components/EscenaPoloNorte";
 
 export type PestanaBuzon = "postal" | "recientes";
 
@@ -162,9 +163,7 @@ export function BuzonNavideno({
           </div>
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center rounded-2xl papel-antiguo-claro border-2 border-dashed border-[#B8925A]/70 px-6 py-10 text-center shadow-[0_4px_10px_rgba(50,28,10,0.4)]">
-            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#F8EBCB] text-3xl ring-1 ring-[#B8925A]/40">
-              📮
-            </div>
+            <EscenaPoloNorte className="mb-3 h-44 w-auto max-w-full sm:h-52 lg:h-[clamp(9rem,30dvh,17rem)]" />
             <h3 className="font-serif text-lg font-bold text-[#241914] sm:text-xl">
               Tu postal de Santa aparecerá aquí
             </h3>

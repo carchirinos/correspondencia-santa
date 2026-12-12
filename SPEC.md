@@ -46,6 +46,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 - Al enviar una carta, muestra el estado de carga `"Los elfos están entregando tu carta..."`.
 - La pestaña muestra solo la respuesta de Santa (la postal), tanto al enviar una carta como al abrir una desde "Cartas recientes" con **"Ver postal"**.
 - Al recibir la respuesta de `POST /api/carta`, despliega una postal navideña con borde tipo correo aéreo (`.airmail-border`), sello oficial del Polo Norte, nombre y ciudad del destinatario, fecha de recepción y el mensaje firmado por Santa Claus.
+- **Escena "North Pole" mientras no hay postal (`src/components/EscenaPoloNorte.tsx`):** en lugar del ícono 📮, un dibujo SVG con un buzón rural rojo grande (nieve encima, banderita amarilla levantada y una carta sellada asomándose por la puerta) sobre un poste de madera con el letrero **"NORTH POLE"** (texto ajustado con `textLength` para que no se salga), un mono de nieve sonriente (sombrero de copa con cinta roja, bufanda a rayas rojas y verdes, nariz de zanahoria, botones de carbón y mejillas rosadas) que saluda con el brazo derecho (`.mono-saluda` en `globals.css`; se detiene con `prefers-reduced-motion`), y nieve en el suelo debajo de ambos. Su alto se ajusta a la pantalla (`h-44`, `sm:h-52`, `lg:h-[clamp(9rem,30dvh,17rem)]`) para que el panel siga cabiendo sin scroll en escritorio (comprobado a 1280×720 y 1440×900).
 
 ### Guirnalda navideña del buzón (`src/components/GuirnaldaNavidena.tsx`)
 - Sobre el borde superior del buzón, haciendo pareja con la nieve de la chimenea. Sobresale 8 px por cada lado y queda a la misma altura que la nieve, sin tocar el encabezado.
@@ -155,6 +156,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
     ├── components/
     │   ├── BuzonNavideno.tsx         # Buzón con pestañas "Postal de Santa" y "Cartas recientes"
     │   ├── GuirnaldaNavidena.tsx     # Guirnalda de pino con nochebuenas y luces que parpadean sobre el buzón
+    │   ├── EscenaPoloNorte.tsx       # Buzón con letrero "NORTH POLE" y mono de nieve que saluda (pantalla sin postal)
     │   ├── ElfoMensajero.tsx         # Elfo de perfil que corre con la carta mientras Santa responde
     │   ├── DuendesChimenea.tsx       # Duendes animados que se asoman por los costados de la chimenea
     │   ├── FondoInvierno.tsx         # Cielo, estrellas, bosque de pinos y nieve cayendo
