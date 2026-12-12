@@ -142,6 +142,9 @@ export default function HomePage() {
         ...previas.filter((item) => item.id !== data.carta!.id),
       ]);
       setTotalCartas((total) => total + 1);
+      // Formulario limpio para la siguiente carta
+      setNombre("");
+      setCiudad("");
       setCarta("");
     } catch {
       setError(

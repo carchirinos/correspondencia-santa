@@ -118,19 +118,6 @@ export function BuzonNavideno({
       ) : pestanaActiva === "postal" ? (
         postalActual ? (
           <div className="flex-1 min-h-0 overflow-y-auto pr-0.5">
-            {/* Carta original del remitente: notita con tinta azul */}
-            <div className="papel-antiguo-claro mx-3 mb-3 -rotate-1 rounded-md border border-[#C9A86E]/70 px-4 py-3 shadow-[0_4px_10px_rgba(50,28,10,0.45)]">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-[#1F3F7A]">
-                La carta de {postalActual.nombre}
-              </p>
-              <p className="tinta-azul mt-1 whitespace-pre-line font-pluma text-[19px] leading-snug sm:text-xl">
-                {postalActual.carta}
-              </p>
-              <p className="tinta-azul mt-1 text-right font-pluma text-lg">
-                — {postalActual.nombre}, {postalActual.ciudad}
-              </p>
-            </div>
-
             <div className="airmail-border rounded-2xl p-1.5 shadow-[0_6px_16px_rgba(50,28,10,0.5)]">
               <article className="papel-antiguo-claro rounded-[13px] p-4 sm:p-5">
                 <div className="mb-3 flex flex-wrap items-start justify-between gap-3 border-b border-[#B8925A]/40 pb-2.5">
@@ -217,31 +204,46 @@ export function BuzonNavideno({
         >
           {cartasRecientes.map((item) => (
             <li key={item.id}>
-              <button
-                type="button"
-                onClick={() => onSeleccionarCarta(item)}
-                className="papel-antiguo-claro w-full rounded-xl border border-[#C9A86E]/70 p-3.5 text-left shadow-[0_3px_8px_rgba(50,28,10,0.4)] transition hover:-translate-y-0.5 hover:border-[#9B1C2E]/50 focus:outline-none focus:ring-2 focus:ring-[#9B1C2E]/30"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="font-serif text-sm font-bold text-[#184E3A] sm:text-base">
+              <article className="papel-antiguo-claro rounded-xl border border-[#C9A86E]/70 p-4 shadow-[0_3px_8px_rgba(50,28,10,0.4)]">
+                {/* Encabezado: remitente, ciudad, fecha y botón "Ver postal" */}
+                <header className="flex items-start justify-between gap-3 border-b border-[#B8925A]/40 pb-2.5">
+                  <div className="min-w-0">
+                    <p className="truncate font-serif text-base font-bold text-[#184E3A] sm:text-lg">
                       {item.nombre}
-                    </span>
-                    <span className="rounded-full bg-[#E6CF9F] px-2.5 py-0.5 text-xs font-medium text-[#4A3222]">
-                      {item.ciudad}
-                    </span>
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#6B4E36]">
+                      <span aria-hidden="true">📍</span> {item.ciudad} · {formatearFecha(item.fecha)}
+                    </p>
                   </div>
-                  <span className="text-xs text-[#6B4E36]">
-                    {formatearFecha(item.fecha)}
-                  </span>
-                </div>
-                <p className="tinta mt-1 line-clamp-2 font-pluma text-lg leading-snug">
-                  “{item.carta}”
-                </p>
-                <span className="mt-1.5 inline-block text-xs font-semibold text-[#9B1C2E]">
-                  Ver postal de respuesta →
-                </span>
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => onSeleccionarCarta(item)}
+                    className="shrink-0 rounded-lg border border-[#2D6E55] bg-[#184E3A] px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#123D2D] focus:outline-none focus:ring-2 focus:ring-[#F6D365] sm:text-sm"
+                  >
+                    Ver postal
+                  </button>
+                </header>
+
+                {/* Carta del remitente */}
+                <section className="mt-3">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-[#1F3F7A]">
+                    Carta de {item.nombre}
+                  </p>
+                  <p className="tinta-azul mt-0.5 whitespace-pre-line font-pluma text-[19px] leading-snug">
+                    {item.carta}
+                  </p>
+                </section>
+
+                {/* Respuesta de Santa */}
+                <section className="mt-3 border-t border-dashed border-[#B8925A]/50 pt-3">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-[#9B1C2E]">
+                    Respuesta de Santa
+                  </p>
+                  <p className="tinta mt-0.5 whitespace-pre-line font-pluma text-[19px] leading-snug">
+                    {item.respuesta}
+                  </p>
+                </section>
+              </article>
             </li>
           ))}
         </ListaCartas>
@@ -304,17 +306,23 @@ function ListaCartas({
   }, [hayMasCartas, onCargarMas]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <p className="mb-2.5 flex shrink-0 items-center gap-2 text-sm font-semibold text-[#FCE4C8] drop-shadow-[0_1px_1px_rgba(40,10,4,0.6)]">
-        <span aria-hidden="true">📬</span>
-        Santa ha recibido{" "}
-        <span className="rounded-full bg-[#F3E4BF] px-2 py-0.5 font-bold tabular-nums text-[#9B1C2E] drop-shadow-none">
-          {totalCartas.toLocaleString("es-MX")}
-        </span>
-        {totalCartas === 1 ? "carta" : "cartas"}
-      </p>
+    // Bandeja verde: encabezado arriba y las cartas apoyadas encima, con franjas verdes a los lados
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl bg-[#184E3A] shadow-[0_6px_16px_rgba(30,10,4,0.5)] ring-1 ring-[#0F3527]">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#0F3527] bg-[linear-gradient(to_bottom,#1F5D45,#184E3A)] px-4 py-2.5">
+        <h3 className="font-serif text-base font-bold text-[#FCE4C8] drop-shadow-[0_1px_1px_rgba(0,0,0,0.4)] sm:text-lg">
+          Cartas recientes en el Polo Norte
+        </h3>
+        <p className="flex items-center gap-1.5 text-xs font-semibold text-[#F2DFCE] sm:text-sm">
+          <span aria-hidden="true">📬</span>
+          Santa ha recibido
+          <span className="rounded-full bg-[#F3E4BF] px-2 py-0.5 font-bold tabular-nums text-[#9B1C2E]">
+            {totalCartas.toLocaleString("es-MX")}
+          </span>
+          {totalCartas === 1 ? "carta" : "cartas"}
+        </p>
+      </div>
 
-      <div ref={contenedorRef} className="min-h-0 flex-1 overflow-y-auto pr-1">
+      <div ref={contenedorRef} className="min-h-0 flex-1 overflow-y-auto px-2.5 pb-1 pt-2.5">
         <ul className="space-y-2.5">
           {children}
           <li ref={sensorRef} aria-live="polite" className="py-2 text-center text-xs font-semibold text-[#F2DFCE]">

@@ -25,7 +25,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 - Tres campos obligatorios: **Tu nombre** (máx. 80 caracteres), **Tu ciudad** (máx. 80 caracteres) y **Tu carta para Santa** (máx. 500 caracteres con contador en vivo).
 - **Chips de sugerencias rápidas** para rellenar o complementar el texto de la carta respetando el límite de 500 caracteres.
 - Validación tanto en cliente como en servidor (ningún campo vacío tras `trim()` y máximo 500 caracteres en la carta).
-- Botón **"Enviar carta al Polo Norte"** con estado deshabilitado durante la petición y retroalimentación de errores.
+- Botón **"Enviar carta al Polo Norte"** con estado deshabilitado durante la petición y retroalimentación de errores. Tras un envío exitoso se limpian los tres campos; si el envío falla, se conservan para reintentar.
 - **Diseño de chimenea navideña:** el panel tiene fondo de ladrillos terracota con juntas negras finas (`.chimney-bricks`), una placa color crema con borde dorado y clavos para el título "Escribe tu carta", y etiquetas sin fondo en mayúsculas (`.chimney-label`): texto crema con sombra oscura para leerse sobre los ladrillos y un ícono de línea dorado delante (persona, ubicación, sobre y destello), mientras el contador de caracteres queda como texto discreto alineado a la derecha.
 - **Nieve y humo animados:** una capa de nieve en SVG con montículos, carámbanos y destellos (`.snow-sparkle`) sobresale por los bordes superiores de la chimenea, y bocanadas de humo gris (`.chimney-smoke`) suben en diagonal hacia la derecha sobre el encabezado. Ambas animaciones se desactivan con `prefers-reduced-motion`.
 - **Duendes que se asoman (`src/components/DuendesChimenea.tsx`):** un duende sale desde detrás de la chimenea por el costado izquierdo o derecho (al azar y a distinta altura cada vez), mira al espectador unos 2 segundos parpadeando y se vuelve a esconder. En cada aparición cambia de uniforme (verde, dorado o rojo), tono de piel (claro, moreno o moreno oscuro), fleco de cabello y pecas, sin repetir la misma combinación de uniforme y piel dos veces seguidas.
@@ -42,7 +42,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 
 ### Postal de Santa (`src/components/BuzonNavideno.tsx`)
 - Al enviar una carta, muestra el estado de carga `"Los elfos están entregando tu carta..."`.
-- Arriba de la postal aparece la **carta original del remitente** como una notita de papel ligeramente inclinada, en letra manuscrita con tinta azul (`.tinta-azul`) y firmada con su nombre y ciudad.
+- La pestaña muestra solo la respuesta de Santa (la postal), tanto al enviar una carta como al abrir una desde "Cartas recientes" con **"Ver postal"**.
 - Al recibir la respuesta de `POST /api/carta`, despliega una postal navideña con borde tipo correo aéreo (`.airmail-border`), sello oficial del Polo Norte, nombre y ciudad del destinatario, fecha de recepción y el mensaje firmado por Santa Claus.
 
 ### Escritorio de madera y papel antiguo (`BuzonNavideno.tsx` + `globals.css`)
@@ -53,9 +53,14 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 
 ### Cartas recientes (`src/components/BuzonNavideno.tsx` + `GET /api/carta`)
 - Segunda pestaña del buzón. Al cargar la página pide la primera página de `GET /api/carta` y se actualiza con cada envío exitoso.
-- **Contador del total:** "Santa ha recibido N cartas" y la pestaña "Cartas recientes (N)" muestran el total real guardado, no solo las cartas cargadas.
+- Encabezado **"Cartas recientes en el Polo Norte"** con el contador del total: "Santa ha recibido N cartas". La pestaña "Cartas recientes (N)" también muestra el total real guardado, no solo las cartas cargadas.
+- La sección es una **bandeja verde** (`#184E3A`, el verde de los botones): el encabezado va en una franja verde arriba y las cartas se apoyan encima del fondo verde, con un margen verde a los lados y entre una carta y otra.
+- Cada carta es una hoja de papel antiguo con:
+  - un encabezado con el **nombre** del remitente y, en el renglón de abajo, **ciudad, fecha y hora**; a la derecha, un **botón verde "Ver postal"**;
+  - la **carta del remitente** completa, en letra manuscrita con tinta azul (`.tinta-azul`);
+  - la **respuesta de Santa** completa, en tinta marrón (`.tinta`).
 - **Carga al bajar (scroll infinito):** se muestran 10 cartas; al acercarse al final de la lista un `IntersectionObserver` pide las 10 siguientes, con los mensajes "Los elfos traen más cartas…" y "No hay más cartas en el buzón". Si falla una carga aparece un botón para reintentar.
-- Cada carta muestra remitente, ciudad, fecha y extracto (de la más reciente a la más antigua). Al hacer clic se abre su postal (con la carta original) en la pestaña **"Postal de Santa"**.
+- Las cartas van de la más reciente a la más antigua. **"Ver postal"** abre esa carta sola en la pestaña **"Postal de Santa"**, como si Santa acabara de contestar.
 
 ### API `/api/carta` (`src/app/api/carta/route.ts`)
 - `GET /api/carta?limite=10&despues=<cursor>` devuelve `{ cartas, total, siguiente }`: una página ordenada por fecha descendente (máximo 30 por página), el total de cartas y el cursor de la página siguiente (`null` si no hay más). Un cursor inválido devuelve la primera página. Si la base de datos falla responde `503` con un mensaje.
