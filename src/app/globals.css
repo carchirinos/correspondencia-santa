@@ -285,3 +285,171 @@
     animation: none;
   }
 }
+
+/* ---------- Elfo mensajero que corre con la carta (ElfoMensajero.tsx) ---------- */
+.elfo-cuerpo,
+.elfo-pierna,
+.elfo-brazo,
+.elfo-brazo-carta,
+.elfo-gorro,
+.elfo-polvo,
+.elfo-sombra,
+.elfo-suelo,
+.elfo-viento {
+  transform-box: view-box;
+}
+
+.elfo-cuerpo {
+  animation: elfo-rebote 0.18s ease-in-out infinite alternate;
+}
+
+.elfo-pierna-atras {
+  transform-origin: 76.5px 81px;
+  animation: elfo-zancada 0.36s ease-in-out infinite alternate;
+}
+
+.elfo-pierna-frente {
+  transform-origin: 82.5px 81px;
+  animation: elfo-zancada 0.36s ease-in-out infinite alternate-reverse;
+}
+
+.elfo-brazo-atras {
+  transform-origin: 74px 59px;
+  animation: elfo-braceo 0.36s ease-in-out infinite alternate-reverse;
+}
+
+.elfo-brazo-carta {
+  transform-origin: 84px 60px;
+  animation: elfo-carta 0.36s ease-in-out infinite alternate;
+}
+
+.elfo-gorro {
+  transform-origin: 80px 30px;
+  animation: elfo-gorro 0.36s ease-in-out infinite alternate;
+}
+
+.elfo-sombra {
+  transform-origin: 80px 109px;
+  animation: elfo-sombra 0.18s ease-in-out infinite alternate;
+}
+
+.elfo-suelo {
+  animation: elfo-suelo 0.5s linear infinite;
+}
+
+.elfo-viento {
+  animation: elfo-viento 0.6s ease-out infinite;
+}
+
+.elfo-polvo {
+  opacity: 0;
+  transform-origin: 52px 102px;
+  animation: elfo-polvo 0.72s ease-out infinite;
+}
+
+.elfo-polvo-2 {
+  animation-delay: 0.24s;
+}
+
+.elfo-polvo-3 {
+  animation-delay: 0.48s;
+}
+
+@keyframes elfo-rebote {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes elfo-zancada {
+  from {
+    transform: rotate(-38deg);
+  }
+  to {
+    transform: rotate(38deg);
+  }
+}
+
+@keyframes elfo-braceo {
+  from {
+    transform: rotate(-40deg);
+  }
+  to {
+    transform: rotate(40deg);
+  }
+}
+
+@keyframes elfo-carta {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes elfo-gorro {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes elfo-sombra {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.8);
+  }
+}
+
+@keyframes elfo-suelo {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-80px);
+  }
+}
+
+@keyframes elfo-viento {
+  from {
+    transform: translateX(12px);
+    opacity: 0.9;
+  }
+  to {
+    transform: translateX(-14px);
+    opacity: 0;
+  }
+}
+
+@keyframes elfo-polvo {
+  0% {
+    opacity: 0.9;
+    transform: translate(0, 0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-30px, -10px) scale(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elfo-cuerpo,
+  .elfo-pierna,
+  .elfo-brazo,
+  .elfo-brazo-carta,
+  .elfo-gorro,
+  .elfo-polvo,
+  .elfo-sombra,
+  .elfo-suelo,
+  .elfo-viento {
+    animation: none;
+  }
+}

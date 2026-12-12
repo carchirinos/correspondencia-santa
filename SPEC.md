@@ -46,6 +46,17 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 - La pestaña muestra solo la respuesta de Santa (la postal), tanto al enviar una carta como al abrir una desde "Cartas recientes" con **"Ver postal"**.
 - Al recibir la respuesta de `POST /api/carta`, despliega una postal navideña con borde tipo correo aéreo (`.airmail-border`), sello oficial del Polo Norte, nombre y ciudad del destinatario, fecha de recepción y el mensaje firmado por Santa Claus.
 
+### Elfo mensajero mientras Santa responde (`src/components/ElfoMensajero.tsx`)
+- Mientras se envía la carta y Gemini escribe la respuesta (unos 3 s), el buzón muestra un elfo de perfil corriendo hacia la derecha, con un sobre sellado en la mano.
+- Mensaje: "Un elfo corre a llevarle tu carta a Santa..." y "En unos segundos Santa la leerá y te escribirá su respuesta con su pluma."
+- SVG original animado solo con CSS (clases `.elfo-*` en `globals.css`, con `transform-box: view-box` y orígenes en coordenadas del dibujo). Se animan:
+  - las piernas, que se alternan rápido (zancada de ±38° cada 0.36 s);
+  - el brazo libre, que se balancea, y el brazo con la carta, que oscila poco;
+  - el cuerpo, que rebota, con una sombra que se encoge;
+  - la punta del gorro, que ondea;
+  - las líneas de viento, la nieve que levantan los pies y las marcas del suelo, que se deslizan hacia atrás.
+- Los bordes del suelo se desvanecen con una máscara. Con `prefers-reduced-motion` el elfo queda quieto.
+
 ### Santa que se asoma (`src/components/SantaBuzon.tsx`)
 - Santa (SVG original con gorro, pelo blanco esponjado a los costados de la cara bajo el gorro, barba y bigote; 105 × 135 px, más grande que los duendes de 72 × 90 px) se asoma solo por el **costado derecho del buzón**, **inclinado 45°**: entra en diagonal desde abajo a la izquierda, con la cabeza afuera y el cuerpo oculto detrás del panel (el traje se alarga por debajo del dibujo para que su orilla quede tras el buzón). Saluda con la mano (`.santa-saluda`; el brazo se dibuja encima de la cabeza y el SVG usa `overflow: visible` para que la mano no se tape ni se recorte al balancearse) mientras parpadea y a los ~3 segundos se vuelve a esconder.
 - Reaparece cada 1.5 a 4 segundos a una altura distinta (entre el 14 % y el 72 % del alto del buzón, lejos de la anterior).
@@ -112,6 +123,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
     │   └── page.tsx                  # Interfaz principal: encabezado, paneles, paginación y total de cartas
     ├── components/
     │   ├── BuzonNavideno.tsx         # Buzón con pestañas "Postal de Santa" y "Cartas recientes"
+    │   ├── ElfoMensajero.tsx         # Elfo de perfil que corre con la carta mientras Santa responde
     │   ├── DuendesChimenea.tsx       # Duendes animados que se asoman por los costados de la chimenea
     │   ├── FondoInvierno.tsx         # Cielo, estrellas, bosque de pinos y nieve cayendo
     │   ├── MusicaNavidena.tsx        # Jingle Bells sintetizada con Web Audio y botón para apagarla

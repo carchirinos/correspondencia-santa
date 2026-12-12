@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import type { CartaRecord } from "@/lib/santa";
 import { SelloDeCera } from "@/components/SelloDeCera";
+import { ElfoMensajero } from "@/components/ElfoMensajero";
 
 export type PestanaBuzon = "postal" | "recientes";
 
@@ -104,15 +105,13 @@ export function BuzonNavideno({
           aria-live="polite"
           className="flex flex-1 flex-col items-center justify-center rounded-2xl papel-antiguo-claro border-2 border-dashed border-[#B8925A]/70 px-6 py-10 text-center shadow-[0_4px_10px_rgba(50,28,10,0.4)]"
         >
-          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#F8EBCB] text-3xl animate-bounce">
-            🧝
-          </div>
+          <ElfoMensajero className="mb-2 h-44 w-60 sm:h-52 sm:w-72" />
           <p className="font-serif text-lg font-bold text-[#184E3A] sm:text-xl">
-            Los elfos están entregando tu carta...
+            Un elfo corre a llevarle tu carta a Santa...
           </p>
           <p className="mt-1.5 max-w-sm text-xs text-[#5C4A42] sm:text-sm">
-            El trineo está cruzando el cielo nevado rumbo al taller del Polo
-            Norte.
+            En unos segundos Santa la leerá y te escribirá su respuesta con su
+            pluma.
           </p>
         </div>
       ) : pestanaActiva === "postal" ? (
