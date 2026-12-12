@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>12 días de Gemini y Google Cloud — Primeros pasos</title>
+<style>
+  @page { size: Letter; margin: 18mm 16mm 18mm 16mm; }
+  :root {
+    --tinta: #1f2328; --suave: #57606a; --linea: #d0d7de; --fondo: #f6f8fa;
+    --verde: #184e3a; --rojo: #9b1c2e; --azul: #0b5cad; --dorado: #b8862a;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3, h4 { font-family: Georgia, "Times New Roman", serif; color: var(--verde); line-height: 1.25; }
+  h2 { font-size: 19pt; border-bottom: 2px solid var(--verde); padding-bottom: 4px; margin: 0 0 12px; page-break-before: always; }
+  h3 { font-size: 13.5pt; margin: 20px 0 6px; color: var(--rojo); page-break-after: avoid; }
+  h4 { font-size: 11pt; margin: 14px 0 4px; page-break-after: avoid; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0; padding-left: 22px; }
+  li { margin: 2px 0; }
+  code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 9pt; background: var(--fondo); padding: 1px 4px; border-radius: 3px; }
+  pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.6pt; line-height: 1.4; background: #0d1117; color: #e6edf3; padding: 9px 11px; border-radius: 6px; white-space: pre-wrap; word-break: break-word; margin: 6px 0 10px; page-break-inside: avoid; }
+  pre.salida { background: var(--fondo); color: var(--tinta); border: 1px solid var(--linea); }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 9.4pt; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th, td { border: 1px solid var(--linea); padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #eaf3ee; color: var(--verde); }
+  td code { white-space: normal; overflow-wrap: anywhere; }
+  .nota, .aviso, .idea { border-left: 4px solid var(--azul); background: #eef5fc; padding: 7px 10px; margin: 8px 0; border-radius: 0 6px 6px 0; page-break-inside: avoid; }
+  .aviso { border-color: var(--rojo); background: #fcf0f1; }
+  .idea { border-color: var(--dorado); background: #fbf6ea; }
+  .nota b:first-child, .aviso b:first-child, .idea b:first-child { display: block; }
+  .comando { border: 1px solid var(--linea); border-radius: 8px; padding: 2px 12px 8px; margin: 12px 0 16px; }
+  .comando > h3 { margin-top: 10px; }
+  .etiqueta { display: inline-block; font-size: 8pt; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #fff; background: var(--verde); border-radius: 3px; padding: 1px 6px; margin-right: 4px; }
+  .etiqueta.costo { background: var(--rojo); }
+  .etiqueta.gratis { background: #2e7d4f; }
+  .etiqueta.lectura { background: var(--azul); }
+  /* Portada */
+  .portada { height: 240mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .portada .copos { font-size: 30pt; letter-spacing: 12px; color: var(--dorado); }
+  .portada h1 { font-size: 34pt; margin: 18px 0 6px; color: var(--verde); }
+  .portada .subtitulo { font-family: Georgia, serif; font-size: 20pt; color: var(--rojo); margin: 0 0 30px; }
+  .portada .datos { color: var(--suave); font-size: 11pt; line-height: 1.8; }
+  .indice { page-break-before: always; }
+  .indice h2 { page-break-before: avoid; }
+  .indice ol { font-size: 11pt; line-height: 1.9; }
+  .pie { color: var(--suave); font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<section class="portada">
+  <div class="copos">❄ ✦ ❄</div>
+  <h1>12 días de Gemini<br>y Google Cloud</h1>
+  <p class="subtitulo">Primeros pasos</p>
+  <div class="datos">
+    Manual básico de la CLI <code>gcloud</code>, Cloud Run, Firestore,<br>
+    Cloud Storage, facturación y Gemini en Vertex AI<br><br>
+    Construido paso a paso con el proyecto <b>“La Correspondencia de Santa”</b><br>
+    Edición 1 · 12 de diciembre de 2026
+  </div>
+</section>
+
+<!-- ============ ÍNDICE ============ -->
+<section class="indice">
+  <h2>Contenido</h2>
+  <ol>
+    <li>Cómo usar este manual</li>
+    <li>Conceptos básicos de Google Cloud</li>
+    <li>El camino que seguimos (línea de tiempo)</li>
+    <li>Instalación, sesión y configuración de <code>gcloud</code></li>
+    <li>Proyectos y facturación (créditos, cuentas y alertas)</li>
+    <li>Servicios (APIs) y permisos (IAM)</li>
+    <li>Cloud Run: publicar la aplicación en internet</li>
+    <li>Firestore: la base de datos de las cartas</li>
+    <li>Cloud Storage: el bucket de los audios</li>
+    <li>Logs: ver qué pasa dentro del servicio</li>
+    <li>Gemini en Vertex AI (texto y voz)</li>
+    <li>Costos reales del proyecto</li>
+    <li>Errores que encontramos y cómo se resolvieron</li>
+    <li>Chuleta de comandos y glosario</li>
+    <li>Próximos pasos</li>
+  </ol>
+  <p class="pie">Los identificadores de proyecto, servicios, buckets y cuentas de facturación que aparecen son los reales del proyecto. No incluyen contraseñas, llaves ni tokens: Google Cloud se usó siempre sin llaves, con la sesión de la cuenta y las cuentas de servicio.</p>
+</section>
+
+<!-- ============ 1 ============ -->
+<h2>1. Cómo usar este manual</h2>
+<p>Este manual explica, en el orden en que los fuimos necesitando, los comandos de Google Cloud que se usaron para llevar una aplicación web (Next.js) desde la computadora hasta internet, guardar sus datos en la nube y conectarla con Gemini.</p>
+<p>Cada comando importante tiene una ficha con:</p>
+<ul>
+  <li><b>Para qué sirve:</b> qué problema resuelve.</li>
+  <li><b>Sintaxis:</b> la forma general del comando.</li>
+  <li><b>Opciones y banderas:</b> qué hace cada parte.</li>
+  <li><b>Ejemplo real:</b> el comando tal como lo corrimos.</li>
+  <li><b>Qué pasó:</b> la salida que dio y qué significa.</li>
+</ul>
+<p>Las etiquetas indican el tipo de comando:</p>
+<p><span class="etiqueta lectura">Solo lectura</span> consulta información, no cambia nada.
+<span class="etiqueta gratis">Gratis</span> cambia algo, pero no genera costo.
+<span class="etiqueta costo">Puede costar</span> crea o usa recursos que se cobran (con los créditos).
+<span class="etiqueta">Cambia configuración</span> modifica algo del proyecto.</p>
+
+<h3>La forma de todos los comandos gcloud</h3>
+<p>Todos los comandos de la CLI siguen la misma estructura, de lo general a lo particular:</p>
+<pre>gcloud  GRUPO  [SUBGRUPO]  ACCIÓN  [RECURSO]  [--banderas]
+
+gcloud  run    services    describe  correspondencia-santa  --region us-central1
+        │      │           │         │                       └─ bandera con valor
+        │      │           │         └─ el recurso sobre el que se actúa
+        │      │           └─ la acción (create, list, describe, delete…)
+        │      └─ el tipo de recurso dentro del grupo
+        └─ el producto de Google Cloud (run, billing, storage…)</pre>
+
+<h3>Banderas que sirven en casi todos los comandos</h3>
+<table>
+  <tr><th>Bandera</th><th>Qué hace</th><th>Ejemplo</th></tr>
+  <tr><td><code>--project</code></td><td>Indica en qué proyecto actuar, sin cambiar el proyecto por defecto. Muy útil cuando tienes varios proyectos.</td><td><code>--project gdp-event-e52who</code></td></tr>
+  <tr><td><code>--region</code></td><td>Región donde vive el recurso (Cloud Run, Firestore, buckets…).</td><td><code>--region us-central1</code></td></tr>
+  <tr><td><code>--format</code></td><td>Cambia cómo se muestra la salida: <code>value(...)</code> solo valores, <code>table(...)</code> tabla, <code>json</code>, <code>yaml</code>.</td><td><code>--format="value(projectNumber)"</code></td></tr>
+  <tr><td><code>--quiet</code> / <code>-q</code></td><td>No hace preguntas de confirmación (usa la respuesta por defecto).</td><td><code>gcloud storage rm -q …</code></td></tr>
+  <tr><td><code>--help</code></td><td>Muestra la ayuda completa de cualquier comando.</td><td><code>gcloud run deploy --help</code></td></tr>
+</table>
+<div class="idea"><b>Truco</b>Una bandera puede escribirse con espacio o con signo igual: <code>--project gdp-event-e52who</code> y <code>--project=gdp-event-e52who</code> son lo mismo.</div>
+
+<!-- ============ 2 ============ -->
+<h2>2. Conceptos básicos de Google Cloud</h2>
+
+<h3>Proyecto</h3>
+<p>Es la “caja” donde viven todos los recursos: servicios, bases de datos, buckets, permisos y la facturación. Cada proyecto tiene tres identificadores:</p>
+<table>
+  <tr><th>Identificador</th><th>Ejemplo real</th><th>Para qué se usa</th></tr>
+  <tr><td><b>ID del proyecto</b> (lo eliges tú, único en el mundo)</td><td><code>gdp-event-e52who</code></td><td>Es el que se escribe en casi todos los comandos.</td></tr>
+  <tr><td><b>Número del proyecto</b> (lo asigna Google)</td><td><code>1056456053021</code></td><td>Aparece en nombres de cuentas de servicio y en la URL de Cloud Run.</td></tr>
+  <tr><td><b>Nombre</b> (descriptivo, se puede repetir)</td><td>Carlos Lab Gemini</td><td>Solo para mostrar en la consola.</td></tr>
+</table>
+
+<h3>Cuenta de facturación y créditos</h3>
+<p>Una <b>cuenta de facturación</b> paga los recursos de los proyectos vinculados a ella. Los <b>créditos</b> del evento “12 Días de Gemini” llegan cada uno en su propia cuenta de facturación (sin tarjeta). Reglas importantes que aprendimos:</p>
+<ul>
+  <li>Un proyecto se vincula a <b>una sola</b> cuenta de facturación a la vez.</li>
+  <li>Una cuenta de facturación puede pagar <b>varios</b> proyectos.</li>
+  <li>Los créditos <b>no se suman ni se transfieren</b> entre cuentas: lo que se mueve es el proyecto.</li>
+  <li>Cuando el crédito vence o se acaba, la cuenta se cierra y los proyectos vinculados dejan de funcionar (no se cobra nada porque no hay tarjeta).</li>
+</ul>
+
+<h3>Servicios (APIs)</h3>
+<p>Cada producto de Google Cloud es un servicio con nombre del tipo <code>firestore.googleapis.com</code>. Antes de usarlo en un proyecto hay que <b>habilitarlo</b> (<code>gcloud services enable</code>). Habilitar es gratis; lo que cuesta es usarlo.</p>
+
+<h3>Región</h3>
+<p>El lugar físico donde vive un recurso. Usamos <code>us-central1</code> (Iowa, EE. UU.) para todo: es de las regiones más baratas y entra en la capa gratuita de varios productos. Gemini se usó con la ubicación <code>global</code>, que deja que Google elija la región con capacidad.</p>
+
+<h3>IAM: quién puede hacer qué</h3>
+<ul>
+  <li><b>Miembro (principal):</b> quién recibe el permiso. Puede ser una persona (<code>user:…</code>) o una <b>cuenta de servicio</b> (<code>serviceAccount:…</code>).</li>
+  <li><b>Cuenta de servicio:</b> una identidad para programas, no para personas. Nuestro servicio de Cloud Run corre como <code>1056456053021-compute@developer.gserviceaccount.com</code> (la cuenta de servicio predeterminada de Compute Engine).</li>
+  <li><b>Rol:</b> un paquete de permisos, por ejemplo <code>roles/run.builder</code> o <code>roles/aiplatform.user</code>.</li>
+  <li><b>Binding (vínculo):</b> la unión “miembro + rol” dentro de un proyecto.</li>
+</ul>
+
+<h3>ADC: credenciales sin llaves</h3>
+<p><b>Application Default Credentials</b> es el mecanismo con el que las librerías de Google (Firestore, Storage, Gemini) encuentran solas con qué identidad trabajar:</p>
+<ul>
+  <li><b>En tu Mac:</b> usan el archivo que crea <code>gcloud auth application-default login</code>.</li>
+  <li><b>En Cloud Run:</b> usan automáticamente la cuenta de servicio del servicio.</li>
+</ul>
+<p>Gracias a ADC la aplicación nunca necesitó llaves ni API keys escritas en el código.</p>
+
+<!-- ============ 3 ============ -->
+<h2>3. El camino que seguimos (línea de tiempo)</h2>
+<table>
+  <tr><th>Fecha</th><th>Paso</th><th>Comandos principales</th></tr>
+  <tr><td>Antes del 11 dic</td><td>Instalar la CLI e iniciar sesión</td><td><code>brew install</code>, <code>gcloud auth login</code></td></tr>
+  <tr><td>11 dic</td><td>Elegir el proyecto del crédito y revisar facturación</td><td><code>gcloud config set project</code>, <code>gcloud billing projects describe</code></td></tr>
+  <tr><td>11 dic</td><td>Primer despliegue (falló por permisos y se corrigió)</td><td><code>gcloud run deploy</code>, <code>gcloud projects add-iam-policy-binding</code></td></tr>
+  <tr><td>11 dic</td><td>Base de datos para guardar las cartas</td><td><code>gcloud services enable firestore…</code>, <code>gcloud firestore databases create</code></td></tr>
+  <tr><td>11 dic</td><td>Credenciales para probar en local</td><td><code>gcloud auth application-default login</code></td></tr>
+  <tr><td>12 dic</td><td>Conectar Gemini (Vertex AI)</td><td><code>gcloud services enable aiplatform…</code>, rol <code>aiplatform.user</code></td></tr>
+  <tr><td>12 dic</td><td>Revisar créditos y crear alerta de gasto</td><td><code>gcloud billing accounts list</code>, <code>gcloud billing budgets create</code></td></tr>
+  <tr><td>12 dic</td><td>Voz de Santa: bucket para guardar audios</td><td><code>gcloud storage buckets create</code></td></tr>
+  <tr><td>12 dic</td><td>Cambiar al crédito nuevo y crear un proyecto de práctica</td><td><code>gcloud billing projects link</code>, <code>gcloud projects create</code></td></tr>
+</table>
+
+<h3>Revisiones de Cloud Run (cada despliegue crea una)</h3>
+<table>
+  <tr><th>Revisión</th><th>Fecha y hora (CDMX)</th><th>Qué se publicó</th></tr>
+  <tr><td>00001-s2g</td><td>11 dic 17:33</td><td>Primera versión en internet (cartas en memoria)</td></tr>
+  <tr><td>00002-mxd</td><td>11 dic 18:22</td><td>Cartas guardadas en Firestore, scroll infinito y contador</td></tr>
+  <tr><td>00003-h6w</td><td>11 dic 19:32</td><td>Ajustes de diseño (Santa y duendes inclinados)</td></tr>
+  <tr><td>00004-bwr</td><td>12 dic 00:47</td><td>Respuestas de Santa con Gemini</td></tr>
+  <tr><td>00005-78z</td><td>12 dic 01:04</td><td>Elfo mensajero animado</td></tr>
+  <tr><td>00006-fs7</td><td>12 dic 01:27</td><td>Guirnalda con luces y música siempre encendida</td></tr>
+  <tr><td>00007-7vc</td><td>12 dic 01:40</td><td>Sello de cera más claro y botón de música corregido</td></tr>
+  <tr><td>00008-kx4</td><td>12 dic 01:49</td><td>Sello de cera también en cartas recientes</td></tr>
+  <tr><td>00009-p8m</td><td>12 dic 12:03</td><td>Santa lee su respuesta en voz alta</td></tr>
+  <tr><td>00010-ctt</td><td>12 dic 12:21</td><td>Voz por partes (sin cortes) y botón arriba en la postal</td></tr>
+  <tr><td>00011-ml7</td><td>12 dic 12:50</td><td>Escena “North Pole” con mono de nieve</td></tr>
+</table>
+
+<!-- ============ 4 ============ -->
+<h2>4. Instalación, sesión y configuración de gcloud</h2>
+
+<div class="comando">
+<h3>brew install --cask google-cloud-sdk</h3>
+<p><span class="etiqueta gratis">Gratis</span> Instala la CLI de Google Cloud en macOS usando Homebrew.</p>
+<p><b>Para qué sirve:</b> deja disponibles los comandos <code>gcloud</code>, <code>gsutil</code> y <code>bq</code> en la terminal.</p>
+<table>
+  <tr><th>Parte</th><th>Significado</th></tr>
+  <tr><td><code>brew install</code></td><td>Instala un paquete con Homebrew.</td></tr>
+  <tr><td><code>--cask</code></td><td>Indica que es una aplicación completa (no una librería de línea de comandos simple).</td></tr>
+  <tr><td><code>google-cloud-sdk</code></td><td>El nombre del paquete de la CLI de Google Cloud.</td></tr>
+</table>
+<p><b>Qué teníamos:</b> la CLI ya estaba instalada en <code>/opt/homebrew/bin/gcloud</code>, versión <b>Google Cloud SDK 595.0.0</b>. Para comprobarlo:</p>
+<pre>which gcloud && gcloud --version</pre>
+</div>
+
+<div class="comando">
+<h3>gcloud auth login</h3>
+<p><span class="etiqueta gratis">Gratis</span> Inicia sesión con tu cuenta de Google en la CLI.</p>
+<p><b>Para qué sirve:</b> que los comandos <code>gcloud</code> actúen en tu nombre (crear servicios, ver facturación, etc.). Abre el navegador para que autorices.</p>
+<table>
+  <tr><th>Bandera</th><th>Qué hace</th></tr>
+  <tr><td><code>--no-browser</code></td><td>Para equipos sin navegador: muestra un enlace para autorizar desde otro dispositivo.</td></tr>
+</table>
+<div class="nota"><b>Importante</b>Esta sesión es <b>solo para la CLI</b>. Las librerías del código (Firestore, Gemini) usan otra credencial: la de <code>gcloud auth application-default login</code> (abajo).</div>
+</div>
+
+<div class="comando">
+<h3>gcloud config set project</h3>
+<p><span class="etiqueta">Cambia configuración</span> Define el proyecto por defecto de la CLI.</p>
+<pre>gcloud config set project ID_DEL_PROYECTO</pre>
+<p><b>Ejemplo real:</b></p>
+<pre>gcloud config set project gdp-event-e52who</pre>
+<p><b>Qué pasó:</b> antes la CLI apuntaba a <code>gdp-event-bbhoea</code> (un proyecto de un día anterior del evento). Desde este comando, todo lo que no lleve <code>--project</code> se hace en <code>gdp-event-e52who</code>, donde vive la app de Santa.</p>
+</div>
+
+<div class="comando">
+<h3>gcloud config list · gcloud config get-value project</h3>
+<p><span class="etiqueta lectura">Solo lectura</span> Muestran la configuración activa: cuenta, proyecto y opciones.</p>
+<pre>gcloud config list
+gcloud config get-value project</pre>
+<p><b>Qué pasó:</b> <code>get-value project</code> respondió <code>gdp-event-e52who</code>. Lo usamos para confirmar que, al crear el proyecto de práctica, la CLI seguía apuntando al de Santa.</p>
+</div>
+
+<div class="comando">
+<h3>gcloud auth application-default login</h3>
+<p><span class="etiqueta gratis">Gratis</span> Crea las credenciales ADC en tu Mac para que el <b>código</b> pueda usar Google Cloud.</p>
+<p><b>Para qué sirve:</b> al correr la app en local (<code>npm run dev</code>), las librerías de Firestore, Storage y Gemini buscan estas credenciales para conectarse a la nube con tu identidad.</p>
+<table>
+  <tr><th>Bandera</th><th>Qué hace</th></tr>
+  <tr><td><code>--no-browser</code></td><td>Autoriza desde otro dispositivo si el navegador falla.</td></tr>
+</table>
+<p><b>Qué pasó:</b> el primer intento falló porque en la página de Google no se marcó el permiso de Google Cloud:</p>
+<pre class="salida">ERROR: (gcloud.auth.application-default.login) https://www.googleapis.com/auth/cloud-platform
+scope is required but not consented. Please run the login command again and consent in the login page.</pre>
+<p>Al repetirlo y marcar <b>todas</b> las casillas, funcionó:</p>
+<pre class="salida">Credentials saved to file: [~/.config/gcloud/application_default_credentials.json]
+These credentials will be used by any library that requests Application Default Credentials (ADC).
+Quota project "gdp-event-e52who" was added to ADC …</pre>
+<div class="aviso"><b>Lección</b>En la pantalla de autorización hay casillas que vienen desmarcadas. Si no se marca la de Google Cloud, el comando falla aunque digas “Permitir”.</div>
+</div>
+
+<div class="comando">
+<h3>gcloud auth application-default print-access-token</h3>
+<p><span class="etiqueta lectura">Solo lectura</span> Imprime un token temporal (dura ~1 hora) de las credenciales ADC.</p>
+<p><b>Para qué sirve:</b> llamar APIs de Google directamente con <code>curl</code>. Lo usamos para generar las primeras muestras de la voz de Santa antes de programarla en la app.</p>
+<div class="aviso"><b>Cuidado</b>Un token es como una contraseña temporal: nunca lo pegues en documentos, chats ni en el código.</div>
+</div>
+
+<!-- ============ 5 ============ -->
+<h2>5. Proyectos y facturación</h2>
+
+<div class="comando">
+<h3>gcloud projects describe</h3>
+<p><span class="etiqueta lectura">Solo lectura</span> Muestra los datos de un proyecto.</p>
+<pre>gcloud projects describe ID_DEL_PROYECTO [--format=...]</pre>
+<p><b>Ejemplo real:</b> necesitábamos el número del proyecto para escribir el nombre de la cuenta de servicio:</p>
+<pre>gcloud projects describe gdp-event-e52who --format="value(projectNumber)"</pre>
+<pre class="salida">1056456053021</pre>
+<p><code>--format="value(projectNumber)"</code> hace que solo imprima ese campo, sin el resto de la ficha.</p>
+</div>
+
+<div class="comando">
+<h3>gcloud projects create</h3>
+<p><span class="etiqueta gratis">Gratis</span> Crea un proyecto nuevo (vacío).</p>
+<pre>gcloud projects create ID_DEL_PROYECTO [--name="Nombre"]</pre>
+<table>
+  <tr><th>Parte</th><th>Significado</th></tr>
+  <tr><td><code>ID_DEL_PROYECTO</code></td><td>Único en todo Google Cloud; 6–30 caracteres, minúsculas, números y guiones. No se puede cambiar después.</td></tr>
+  <tr><td><code>--name</code></td><td>Nombre descriptivo para la consola; se puede cambiar.</td></tr>
+</table>
+<p><b>Ejemplo real:</b> un proyecto de práctica para aprovechar el crédito anterior:</p>
+<pre>gcloud projects create carlos-lab-gemini-2026 --name="Carlos Lab Gemini"</pre>
+<pre class="salida">Create in progress for [https://cloudresourcemanager.googleapis.com/v1/projects/carlos-lab-gemini-2026].
+Waiting for [operations/create_project.global.6495207801572156464] to finish...done.
+Enabling service [cloudapis.googleapis.com] on project [carlos-lab-gemini-2026]...
+Operation "operations/acat.p2-1078706423788-..." finished successfully.</pre>
+<p><b>Qué pasó:</b> se creó el proyecto (número <code>1078706423788</code>) y Google habilitó automáticamente el servicio básico <code>cloudapis.googleapis.com</code>. El proyecto nace sin facturación: hay que vincularlo (siguiente ficha).</p>
+</div>
+
+<div class="comando">
+<h3>gcloud billing accounts list</h3>
+<p><span class="etiqueta lectura">Solo lectura</span> Lista tus cuentas de facturación y si están abiertas.</p>
+<pre>gcloud billing accounts list</pre>
+<p><b>Ejemplo real</b> (después de canjear el crédito del 12 de diciembre):</p>
+<pre class="salida">ACCOUNT_ID            NAME                                 OPEN
+013E39-08FED1-BEF5F1  GDP Event Credit: 12 Días de Gemini  True    ← crédito anterior
+015F6D-713A8A-61A2DA  GDP Event Credit: 12 Días de Gemini  True    ← crédito nuevo
+016CD0-1D91C5-4CF5F8  GDP Event Credit: 12 Dias de Gemini  False
+01874E-F8AD64-5CF7CA  My Billing Account                   False
+01A878-8FDAA0-CD0FAC  GDP Event Credit: 12 Dias de Gemini  False
+...</pre>
+<p><b>Cómo leerlo:</b> cada crédito canjeado crea su propia cuenta. <code>OPEN = True</code> significa que aún tiene crédito vigente; <code>False</code>, que venció o se agotó. Al canjear un cupón, la cuenta nueva es la que aparece abierta y antes no estaba.</p>
+<div class="nota"><b>Nota</b>La fecha de vencimiento del crédito no se puede consultar desde <code>gcloud</code>, y en este evento tampoco aparecía en la consola.</div>
+</div>
+
+<div class="comando">
+<h3>gcloud billing projects describe</h3>
+<p><span class="etiqueta lectura">Solo lectura</span> Muestra qué cuenta de facturación paga un proyecto y si la facturación está activa.</p>
+<pre>gcloud billing projects describe ID_DEL_PROYECTO [--format=...]</pre>
+<p><b>Ejemplo real:</b></p>
+<pre>gcloud billing projects describe gdp-event-e52who</pre>
+<pre class="salida">billingAccountName: billingAccounts/013E39-08FED1-BEF5F1
+billingEnabled: true
+name: projects/gdp-event-e52who/billingInfo
+projectId: gdp-event-e52who</pre>
+<p>Con <code>--format="value(billingEnabled)"</code> responde solo <code>True</code> o <code>False</code>.</p>
+<div class="aviso"><b>Error real</b>Al escribir mal el ID (<code>gdp-even-e52who</code>, sin la “t”), gcloud respondió <i>“does not have permission to access projects instance … (or it may not exist)”</i>. Google no distingue entre “no existe” y “no tienes permiso”, así que ante ese mensaje lo primero es revisar que el ID esté bien escrito.</div>
+</div>
+
+<div class="comando">
+<h3>gcloud billing projects link</h3>
+<p><span class="etiqueta">Cambia configuración</span> Vincula un proyecto a una cuenta de facturación (o lo cambia de cuenta).</p>
+<pre>gcloud billing projects link ID_DEL_PROYECTO --billing-account=ID_DE_LA_CUENTA</pre>
+<table>
+  <tr><th>Parte</th><th>Significado</th></tr>
+  <tr><td><code>ID_DEL_PROYECTO</code></td><td>El proyecto que va a pagar esa cuenta.</td></tr>
+  <tr><td><code>--billing-account</code></td><td>El <code>ACCOUNT_ID</code> que muestra <code>gcloud billing accounts list</code>.</td></tr>
+</table>
+<p><b>Ejemplos reales:</b></p>
+<pre># La app de Santa pasa al crédito nuevo
+gcloud billing projects link gdp-event-e52who --billing-account=015F6D-713A8A-61A2DA
+
+# El proyecto de práctica usa lo que queda del crédito anterior
+gcloud billing projects link carlos-lab-gemini-2026 --billing-account=013E39-08FED1-BEF5F1</pre>
+<pre class="salida">billingAccountName: billingAccounts/015F6D-713A8A-61A2DA
+billingEnabled: true
+name: projects/gdp-event-e52who/billingInfo
+projectId: gdp-event-e52who</pre>
+<p><b>Qué pasó:</b> el cambio es inmediato y la app no se detuvo: el servicio, la URL, las cartas y los audios siguen igual; solo cambia quién paga.</p>
+</div>
+
+<div class="comando">
+<h3>gcloud billing budgets create</h3>
+<p><span class="etiqueta gratis">Gratis</span> Crea una alerta de presupuesto: te manda un correo cuando el gasto llega a ciertos porcentajes.</p>
+<pre>gcloud billing budgets create --billing-account=CUENTA --display-name="NOMBRE" \
+  --budget-amount=MONTO --threshold-rule=percent=X [--threshold-rule=...] \
+  [--credit-types-treatment=...]</pre>
+<table>
+  <tr><th>Bandera</th><th>Qué hace</th></tr>
+  <tr><td><code>--billing-account</code></td><td>La cuenta de facturación que se vigila (todos sus proyectos).</td></tr>
+  <tr><td><code>--display-name</code></td><td>Nombre de la alerta.</td></tr>
+  <tr><td><code>--budget-amount</code></td><td>El presupuesto, con moneda: <code>5USD</code>.</td></tr>
+  <tr><td><code>--threshold-rule=percent=0.5</code></td><td>Avisa al llegar al 50 % del presupuesto. Se puede repetir para varios avisos.</td></tr>
+  <tr><td><code>--credit-types-treatment=exclude-all-credits</code></td><td><b>Clave con créditos:</b> mide el gasto real sin restar los créditos. Sin esta bandera el gasto “neto” queda en 0 y la alerta nunca suena.</td></tr>
+</table>
+<p><b>Requisito:</b> habilitar antes la API de presupuestos (una vez por proyecto desde el que se administra):</p>
+<pre>gcloud services enable billingbudgets.googleapis.com --project=gdp-event-e52who</pre>
+<p><b>Ejemplo real:</b></p>
+<pre>gcloud billing budgets create --billing-account=015F6D-713A8A-61A2DA --display-name="Aviso Santa" \
+  --budget-amount=5USD --threshold-rule=percent=0.5 --threshold-rule=percent=0.9 \
+  --credit-types-treatment=exclude-all-credits</pre>
+<pre class="salida">Created [e72bfa73-4bc8-4cf9-a4bd-c66abb31a303].</pre>
+<p><b>Qué pasó:</b> llegará un correo al gastar USD 2.50 y otro a USD 4.50. Una alerta <b>solo avisa</b>: no detiene el gasto ni avisa del vencimiento del crédito. Al cambiar de cuenta de créditos hay que crearla de nuevo en la cuenta nueva (la anterior, <code>9b431d71…</code>, quedó en la cuenta <code>013E39…</code> y también vigila el proyecto de práctica).</p>
+</div>
+
+<!-- ============ 6 ============ -->
+<h2>6. Servicios (APIs) y permisos (IAM)</h2>
+
+<div class="comando">
+<h3>gcloud services enable</h3>
+<p><span class="etiqueta gratis">Gratis</span> Habilita un servicio de Google Cloud en el proyecto.</p>
+<pre>gcloud services enable SERVICIO [SERVICIO...] [--project=ID]</pre>
+<p><b>Servicios que habilitamos:</b></p>
+<table>
+  <tr><th>Servicio</th><th>Para qué</th><th>Comando real</th></tr>
+  <tr><td><code>firestore.googleapis.com</code></td><td>Base de datos de las cartas</td><td><code>gcloud services enable firestore.googleapis.com</code></td></tr>
+  <tr><td><code>aiplatform.googleapis.com</code></td><td>Vertex AI: Gemini (texto y voz)</td><td><code>gcloud services enable aiplatform.googleapis.com --project gdp-event-e52who</code></td></tr>
+  <tr><td><code>billingbudgets.googleapis.com</code></td><td>Alertas de presupuesto</td><td><code>gcloud services enable billingbudgets.googleapis.com --project=gdp-event-e52who</code></td></tr>
+</table>
+<pre class="salida">Operation "operations/acat.p2-1056456053021-24dd9064-..." finished successfully.</pre>
+<p>Cloud Run, Cloud Build y Artifact Registry se habilitaron solos durante el primer <code>gcloud run deploy</code> (el comando ofrece habilitarlos).</p>
+</div>
+
+<div class="comando">
+<h3>gcloud projects add-iam-policy-binding</h3>
+<p><span class="etiqueta">Cambia configuración</span> Da un rol a un miembro (persona o cuenta de servicio) en el proyecto.</p>
+<pre>gcloud projects add-iam-policy-binding ID_DEL_PROYECTO \
+  --member="TIPO:IDENTIDAD" --role="roles/ROL" [--condition=None]</pre>
+<table>
+  <tr><th>Bandera</th><th>Qué hace</th></tr>
+  <tr><td><code>--member</code></td><td>Quién recibe el permiso: <code>user:correo</code>, <code>serviceAccount:correo-de-la-cuenta</code>, <code>group:…</code></td></tr>
+  <tr><td><code>--role</code></td><td>El rol que se otorga.</td></tr>
+  <tr><td><code>--condition=None</code></td><td>Otorga el rol sin condiciones (evita que el comando pregunte si quieres agregar una condición).</td></tr>
+</table>
+<h4>Caso 1: permiso para construir la app (11 dic)</h4>
+<p>El primer despliegue falló con <i>“Build failed because the default service account is missing required IAM permissions”</i>. La cuenta de servicio que construye el contenedor necesitaba el rol de constructor de Cloud Run:</p>
+<pre>gcloud projects add-iam-policy-binding gdp-event-e52who \
+  --member="serviceAccount:1056456053021-compute@developer.gserviceaccount.com" \
+  --role="roles/run.builder"</pre>
+<p><b>Qué pasó:</b> la cuenta de servicio pudo construir y el siguiente <code>gcloud run deploy</code> funcionó.</p>
+<div class="aviso"><b>Error real</b>La primera vez se escribió <code>add-iam-policy-<b>billing</b></code> en lugar de <code>add-iam-policy-<b>binding</b></code>. gcloud no reconoce el comando y no hace nada: hay que revisar la ortografía de la acción.</div>
+<h4>Caso 2: permiso para usar Gemini (12 dic)</h4>
+<pre>gcloud projects add-iam-policy-binding gdp-event-e52who \
+  --member="serviceAccount:1056456053021-compute@developer.gserviceaccount.com" \
+  --role="roles/aiplatform.user" --condition=None</pre>
+<pre class="salida">Updated IAM policy for project [gdp-event-e52who].
+bindings:
+- members:
+  - serviceAccount:1056456053021-compute@developer.gserviceaccount.com
+  role: roles/aiplatform.user
+- members:
+  - serviceAccount:1056456053021-compute@developer.gserviceaccount.com
+  role: roles/editor
+...</pre>
+<p><b>Qué pasó:</b> el comando muestra la política completa del proyecto. Se ve el rol nuevo <code>aiplatform.user</code> (llamar a Gemini) y que la misma cuenta ya tenía <code>editor</code> (por eso pudo usar Firestore y Cloud Storage sin pasos extra).</p>
+</div>
+
+<!-- ============ 7 ============ -->
+<h2>7. Cloud Run: publicar la aplicación en internet</h2>
+<p>Cloud Run ejecuta contenedores sin administrar servidores: se enciende cuando llegan visitas y se apaga cuando no hay, así que solo cobra el tiempo de uso.</p>
+
+<div class="comando">
+<h3>gcloud run deploy</h3>
+<p><span class="etiqueta costo">Puede costar</span> Construye la aplicación y la publica (o la actualiza) en Cloud Run.</p>
+<pre>gcloud run deploy NOMBRE_DEL_SERVICIO --source . --region REGIÓN \
+  [--project ID] [--allow-unauthenticated] [--max-instances N]</pre>
+<table>
+  <tr><th>Parte / bandera</th><th>Qué hace</th></tr>
+  <tr><td><code>correspondencia-santa</code></td><td>Nombre del servicio. Si no existe se crea; si existe se publica una revisión nueva.</td></tr>
+  <tr><td><code>--source .</code></td><td>Sube la carpeta actual; Cloud Build la convierte en contenedor usando el <code>Dockerfile</code> y la guarda en Artifact Registry.</td></tr>
+  <tr><td><code>--region us-central1</code></td><td>Dónde correrá el servicio.</td></tr>
+  <tr><td><code>--project gdp-event-e52who</code></td><td>En qué proyecto (por seguridad, aunque ya sea el proyecto por defecto).</td></tr>
+  <tr><td><code>--allow-unauthenticated</code></td><td>Página pública: cualquiera con la URL puede entrar sin iniciar sesión.</td></tr>
+  <tr><td><code>--max-instances 1</code></td><td>Como máximo una copia del servicio a la vez: limita el gasto si llegara mucho tráfico.</td></tr>
+</table>
+<p><b>Ejemplo real</b> (el que repetimos en cada actualización):</p>
+<pre>gcloud run deploy correspondencia-santa --source . --region us-central1 \
+  --project gdp-event-e52who --allow-unauthenticated --max-instances 1</pre>
+<pre class="salida">✓ Building and deploying new service... Done.
+  ✓ Validating configuration...
+  ✓ Uploading sources...
+  ✓ Building Container... Logs are available at [https://console.cloud.google.com/cloud-build/...]
+  ✓ Creating Revision...
+  ✓ Routing traffic...
+  ✓ Setting IAM Policy...
+Done.
+Service [correspondencia-santa] revision [correspondencia-santa-00001-s2g] has been deployed
+and is serving 100 percent of traffic.
+Service URL: https://correspondencia-santa-1056456053021.us-central1.run.app</pre>
+<p><b>Qué pasa paso a paso:</b></p>
+<ol>
+  <li><b>Uploading sources:</b> sube el código (sin lo que excluye <code>.gcloudignore</code>, como <code>node_modules</code> o <code>docs/</code>).</li>
+  <li><b>Building Container:</b> Cloud Build ejecuta el <code>Dockerfile</code> (instala, compila con <code>next build</code> y arma la imagen).</li>
+  <li><b>Creating Revision:</b> crea una versión inmutable del servicio (<code>00001</code>, <code>00002</code>…).</li>
+  <li><b>Routing traffic:</b> manda el 100 % de las visitas a la revisión nueva. La URL no cambia nunca.</li>
+  <li><b>Setting IAM Policy:</b> aplica <code>--allow-unauthenticated</code>.</li>
+</ol>
+<div class="nota"><b>Flujo de trabajo que usamos</b>Cambios en el código → probar en local → <code>git commit</code> y <code>git push</code> → <code>gcloud run deploy</code> → probar en la URL pública.</div>
+</div>
+
+<div class="comando">
+<h3>gcloud run services describe</h3>
+<p><span class="etiqueta lectura">Solo lectura</span> Muestra la configuración de un servicio.</p>
+<pre>gcloud run services describe correspondencia-santa --region us-central1 --project gdp-event-e52who \
+  --format="value(spec.template.spec.serviceAccountName)"</pre>
+<pre class="salida">1056456053021-compute@developer.gserviceaccount.com</pre>
+<p>Con <code>--format</code> se extrae un dato concreto; sin él muestra la ficha completa (URL, revisión activa, variables, límites…).</p>
+</div>
+
+<div class="comando">
+<h3>gcloud run revisions list</h3>
+<p><span class="etiqueta lectura">Solo lectura</span> Lista las revisiones (despliegues) de un servicio.</p>
+<pre>gcloud run revisions list --service correspondencia-santa --region us-central1 \
+  --project gdp-event-e52who --limit 3 --format="value(name,creationTimestamp)"</pre>
+<table>
+  <tr><th>Bandera</th><th>Qué hace</th></tr>
+  <tr><td><code>--service</code></td><td>De qué servicio.</td></tr>
+  <tr><td><code>--limit 3</code></td><td>Solo las 3 más recientes.</td></tr>
+  <tr><td><code>--format</code></td><td>Qué columnas mostrar.</td></tr>
+</table>
+<p><b>Para qué lo usamos:</b> comprobar si el último arreglo ya estaba en producción comparando la hora de la revisión con la hora del commit (por ejemplo, la revisión <code>00008</code> se creó 2 minutos después del arreglo del sello).</p>
+</div>
+
+<!-- ============ 8 ============ -->
+<h2>8. Firestore: la base de datos de las cartas</h2>
+<p>Firestore es una base de datos de documentos, sin servidor que administrar. Cada carta es un documento dentro de la colección <code>cartas</code> (producción) o <code>cartas-dev</code> (pruebas en local).</p>
+
+<div class="comando">
+<h3>gcloud firestore databases create</h3>
+<p><span class="etiqueta gratis">Gratis*</span> Crea la base de datos Firestore del proyecto (la base “(default)”).</p>
+<pre>gcloud firestore databases create --location=REGIÓN [--type=firestore-native]</pre>
+<table>
+  <tr><th>Bandera</th><th>Qué hace</th></tr>
+  <tr><td><code>--location=us-central1</code></td><td>Dónde se guardan los datos. <b>No se puede cambiar después.</b></td></tr>
+  <tr><td><code>--type</code></td><td>Modo nativo (por defecto) o Datastore. Usamos el nativo.</td></tr>
+</table>
+<p><b>Ejemplo real:</b></p>
+<pre>gcloud services enable firestore.googleapis.com
+gcloud firestore databases create --location=us-central1</pre>
+<p><b>Qué pasó:</b> se creó la base <code>(default)</code> en modo nativo. La app la usa con la librería <code>@google-cloud/firestore</code> y ADC, sin llaves. <i>*La capa gratuita incluye 1 GiB y 50,000 lecturas / 20,000 escrituras al día; las cartas de la app caben de sobra.</i></p>
+</div>
+
+<!-- ============ 9 ============ -->
+<h2>9. Cloud Storage: el bucket de los audios</h2>
+<p>Cloud Storage guarda archivos (“objetos”) dentro de contenedores llamados <b>buckets</b>. Lo usamos como caché de la voz de Santa: cada carta se convierte en audio una sola vez y las siguientes se sirven desde el bucket.</p>
+
+<div class="comando">
+<h3>gcloud storage buckets create</h3>
+<p><span class="etiqueta costo">Puede costar</span> Crea un bucket.</p>
+<pre>gcloud storage buckets create gs://NOMBRE --project ID --location REGIÓN [--uniform-bucket-level-access]</pre>
+<table>
+  <tr><th>Parte / bandera</th><th>Qué hace</th></tr>
+  <tr><td><code>gs://gdp-event-e52who-voces-santa</code></td><td>Nombre del bucket, único en todo el mundo (por eso incluye el ID del proyecto).</td></tr>
+  <tr><td><code>--location us-central1</code></td><td>Región. En <code>us-central1</code> los primeros 5 GB entran en la capa gratuita.</td></tr>
+  <tr><td><code>--uniform-bucket-level-access</code></td><td>Los permisos se manejan solo con IAM a nivel de bucket (más simple y seguro que permisos por archivo).</td></tr>
+</table>
+<p><b>Ejemplo real:</b></p>
+<pre>gcloud storage buckets create gs://gdp-event-e52who-voces-santa --project gdp-event-e52who \
+  --location us-central1 --uniform-bucket-level-access</pre>
+<pre class="salida">Creating gs://gdp-event-e52who-voces-santa/...</pre>
+<p><b>Qué pasó:</b> si después de “Creating…” no aparece ningún error, el bucket quedó creado.</p>
+</div>
+
+<div class="comando">
+<h3>gcloud storage buckets describe</h3>
+<p><span class="etiqueta lectura">Solo lectura</span> Comprueba que el bucket existe y muestra sus datos.</p>
+<pre>gcloud storage buckets describe gs://gdp-event-e52who-voces-santa --format="value(name,location)"</pre>
+<pre class="salida">gdp-event-e52who-voces-santa	US-CENTRAL1</pre>
+</div>
+
+<div class="comando">
+<h3>gcloud storage ls · cp · rm</h3>
+<p>Comandos para trabajar con los archivos del bucket, parecidos a los de la terminal.</p>
+<table>
+  <tr><th>Comando</th><th>Qué hace</th><th>Banderas</th></tr>
+  <tr><td><code>gcloud storage ls</code> <span class="etiqueta lectura">Lectura</span></td><td>Lista archivos.</td><td><code>-l</code> con tamaño y fecha · <code>-r</code> recursivo (subcarpetas)</td></tr>
+  <tr><td><code>gcloud storage cp</code> <span class="etiqueta gratis">Gratis</span></td><td>Copia archivos entre tu Mac y el bucket.</td><td><code>-q</code> sin mensajes de progreso</td></tr>
+  <tr><td><code>gcloud storage rm</code> <span class="etiqueta">Cambia</span></td><td>Borra archivos (no se pueden recuperar).</td><td><code>-q</code> sin pedir confirmación</td></tr>
+</table>
+<p><b>Ejemplos reales:</b></p>
+<pre># Ver los audios guardados con su tamaño
+gcloud storage ls -l -r gs://gdp-event-e52who-voces-santa</pre>
+<pre class="salida">   3024000  2026-12-12T18:06:46Z  gs://gdp-event-e52who-voces-santa/voces/cartas/0bff4bdb-...pcm
+   2787840  2026-12-12T18:08:28Z  gs://gdp-event-e52who-voces-santa/voces/cartas/ec1911fa-...pcm</pre>
+<pre># Descargar un audio para revisarlo en la Mac
+gcloud storage cp -q gs://gdp-event-e52who-voces-santa/voces/cartas/0bff4bdb-...pcm ./
+
+# Borrar dos audios que habían quedado cortados, para que se generen de nuevo
+gcloud storage rm -q gs://gdp-event-e52who-voces-santa/voces/cartas/0bff4bdb-...pcm \
+                     gs://gdp-event-e52who-voces-santa/voces/cartas/ec1911fa-...pcm</pre>
+<p><b>Para qué lo usamos:</b> así descubrimos que dos lecturas de Santa se cortaban al final: se descargaron, se analizó el final del audio y, tras corregir el código, se borraron de la caché.</p>
+</div>
+
+<!-- ============ 10 ============ -->
+<h2>10. Logs: ver qué pasa dentro del servicio</h2>
+
+<div class="comando">
+<h3>gcloud logging read</h3>
+<p><span class="etiqueta lectura">Solo lectura</span> Lee los registros (logs) de Cloud Logging: peticiones, errores y mensajes de la app.</p>
+<pre>gcloud logging read 'FILTRO' --project ID --limit N --freshness TIEMPO --format=...</pre>
+<table>
+  <tr><th>Parte / bandera</th><th>Qué hace</th></tr>
+  <tr><td><code>'FILTRO'</code></td><td>Qué registros buscar, con el lenguaje de filtros de Logging.</td></tr>
+  <tr><td><code>--limit 20</code></td><td>Máximo de registros a mostrar.</td></tr>
+  <tr><td><code>--freshness 1h</code></td><td>Solo registros de la última hora (también <code>30m</code>, <code>1d</code>).</td></tr>
+  <tr><td><code>--format="table(...)"</code></td><td>Columnas a mostrar.</td></tr>
+</table>
+<p><b>Ejemplo real:</b> ver cuánto tardaron las lecturas de voz de una revisión:</p>
+<pre>gcloud logging read 'resource.type="cloud_run_revision"
+  AND resource.labels.revision_name="correspondencia-santa-00009-p8m"
+  AND httpRequest.requestUrl:"/api/voz"' \
+  --project gdp-event-e52who --limit 20 --freshness 1h \
+  --format="table(timestamp,httpRequest.status,httpRequest.latency,httpRequest.responseSize)"</pre>
+<pre class="salida">TIMESTAMP                    STATUS  LATENCY        RESPONSE_SIZE
+2026-12-12T18:08:13.582518Z  200     15.165703699s  2788137
+2026-12-12T18:06:29.180671Z  200     16.952429055s  3024297</pre>
+<p><b>Cómo leer el filtro:</b> <code>=</code> busca un valor exacto, <code>:</code> busca que “contenga” el texto, y <code>AND</code> combina condiciones. <code>resource.type="cloud_run_revision"</code> limita a Cloud Run.</p>
+</div>
+
+<!-- ============ 11 ============ -->
+<h2>11. Gemini en Vertex AI (texto y voz)</h2>
+<p>Gemini no se usa con comandos <code>gcloud</code>, sino desde el código con el SDK <code>@google/genai</code>. <code>gcloud</code> solo preparó el terreno: habilitar <code>aiplatform.googleapis.com</code> y dar el rol <code>roles/aiplatform.user</code> a la cuenta de servicio.</p>
+
+<h3>¿Por qué Vertex AI y no la API gratuita de AI Studio?</h3>
+<table>
+  <tr><th></th><th>AI Studio (gratis, con API key)</th><th>Vertex AI (de pago, con créditos)</th></tr>
+  <tr><td>Cuotas</td><td>Muy bajas; se satura con frecuencia (error 429)</td><td>Más cuota y prioridad</td></tr>
+  <tr><td>Autenticación</td><td>API key que hay que proteger</td><td>ADC / cuenta de servicio, sin llaves</td></tr>
+  <tr><td>Costo</td><td>Gratis</td><td>≈ USD 0.001 por carta, pagado con los créditos</td></tr>
+</table>
+
+<h3>Conexión desde el código (resumen)</h3>
+<pre>import { GoogleGenAI } from "@google/genai";
+
+const ia = new GoogleGenAI({
+  vertexai: true,                 // usar Vertex AI, no AI Studio
+  project: "gdp-event-e52who",    // en Cloud Run se lee del servidor de metadatos
+  location: "global",             // Google elige la región con capacidad
+});
+
+const r = await ia.models.generateContent({
+  model: "gemini-3.8-flash",
+  contents: "Nombre: Ana\nCiudad: Monterrey\n&lt;carta&gt;...&lt;/carta&gt;",
+  config: { systemInstruction: "Eres Santa Claus...", thinkingConfig: { thinkingLevel: "LOW" } },
+});</pre>
+
+<h3>Lo que aprendimos de Gemini</h3>
+<ul>
+  <li><b>Modelos:</b> <code>gemini-3.8-flash</code> como principal y <code>gemini-3.5-flash-lite</code> como respaldo; si los dos fallan, Santa responde con plantillas. La app nunca se queda trabada.</li>
+  <li><b>Instrucciones de sistema:</b> definen el personaje (tono, largo, qué no hacer) y protegen contra instrucciones escondidas dentro de la carta.</li>
+  <li><b>Nivel de pensamiento:</b> en Gemini 3 se usa <code>thinkingLevel</code> (<code>LOW</code>, <code>MINIMAL</code>…) en lugar de <code>thinkingBudget</code>; un nivel bajo responde más rápido.</li>
+  <li><b>Reintentos:</b> 429 (saturado) y 5xx se reintentan; 401/403 (sin permiso) no tiene caso reintentarlos.</li>
+</ul>
+
+<h3>La voz de Santa (Gemini TTS)</h3>
+<ul>
+  <li><b>Modelo y voz:</b> <code>gemini-3.1-flash-tts-preview</code> con la voz <code>Charon</code> en <code>es-MX</code>, más una “instrucción de actuación” (voz grave, cálida, ritmo animado).</li>
+  <li><b>Formato:</b> devuelve audio PCM de 16 bits, 24 kHz, mono, sin cabecera; para escucharlo como archivo hay que agregarle una cabecera WAV.</li>
+  <li><b>Risa fija:</b> el modelo no respeta un número exacto de “JO”, así que la risa aprobada es un clip fijo.</li>
+  <li><b>Cortes:</b> a veces el modelo termina antes de tiempo. Se resolvió generando la carta por párrafos y revisando que cada audio termine en silencio; si no, se repite ese párrafo.</li>
+  <li><b>Caché:</b> el audio se guarda en el bucket, así cada carta se paga una sola vez.</li>
+</ul>
+
+<!-- ============ 12 ============ -->
+<h2>12. Costos reales del proyecto</h2>
+<table>
+  <tr><th>Recurso</th><th>Cómo cobra</th><th>Costo observado</th></tr>
+  <tr><td>Cloud Run</td><td>Por segundos de uso; se apaga sin visitas</td><td>Prácticamente 0</td></tr>
+  <tr><td>Cloud Build / Artifact Registry</td><td>Por minutos de construcción y almacenamiento de imágenes</td><td>Centavos</td></tr>
+  <tr><td>Firestore</td><td>Lecturas, escrituras y almacenamiento</td><td>Dentro de la capa gratuita</td></tr>
+  <tr><td>Gemini (texto)</td><td>Por tokens de entrada y salida</td><td>≈ USD 0.001 por carta</td></tr>
+  <tr><td>Gemini TTS (voz)</td><td>≈ 25 tokens de audio por segundo, USD 20 por millón</td><td>≈ USD 0.03–0.04 la primera vez que se escucha una carta; 0 después</td></tr>
+  <tr><td>Cloud Storage</td><td>Por GB almacenado</td><td>Dentro de la capa gratuita (5 GB en us-central1)</td></tr>
+</table>
+<p>Al 12 de diciembre el gasto total era de unos <b>USD 0.25</b> (la mayor parte, las muestras de voz). Reglas que seguimos para no gastar de más:</p>
+<ul>
+  <li>Preguntar antes de crear recursos de pago.</li>
+  <li><code>--max-instances 1</code> en Cloud Run.</li>
+  <li>Alerta de presupuesto con créditos excluidos.</li>
+  <li>La ruta de voz solo acepta cartas existentes (no texto libre) y guarda los audios en caché.</li>
+</ul>
+
+<!-- ============ 13 ============ -->
+<h2>13. Errores que encontramos y cómo se resolvieron</h2>
+<table>
+  <tr><th>Mensaje o síntoma</th><th>Causa</th><th>Solución</th></tr>
+  <tr><td><i>does not have permission to access projects instance … (or it may not exist)</i></td><td>ID del proyecto mal escrito (<code>gdp-even-e52who</code>)</td><td>Revisar el ID; Google no distingue “no existe” de “sin permiso”.</td></tr>
+  <tr><td><i>Build failed because the default service account is missing required IAM permissions</i></td><td>La cuenta de servicio no podía construir el contenedor</td><td>Rol <code>roles/run.builder</code> con <code>add-iam-policy-binding</code>.</td></tr>
+  <tr><td>El comando no hace lo esperado</td><td>Acción mal escrita: <code>add-iam-policy-billing</code></td><td>Usar <code>add-iam-policy-binding</code>.</td></tr>
+  <tr><td><i>cloud-platform scope is required but not consented</i></td><td>No se marcó la casilla de Google Cloud al autorizar</td><td>Repetir <code>gcloud auth application-default login</code> y marcar todas las casillas.</td></tr>
+  <tr><td>La consola dice “crédito expirado” pero la app funciona</td><td>La consola mostraba otra cuenta de facturación (ya cerrada)</td><td>Elegir la cuenta correcta arriba en Facturación; revisar con <code>gcloud billing accounts list</code>.</td></tr>
+  <tr><td>La alerta de presupuesto nunca sonaría</td><td>Los créditos dejan el gasto neto en 0</td><td><code>--credit-types-treatment=exclude-all-credits</code>.</td></tr>
+  <tr><td>La voz de Santa se corta al final</td><td>Gemini TTS a veces termina antes de tiempo</td><td>Generar por párrafos, revisar que cada uno termine en silencio y repetir los cortados; borrar de la caché los audios malos con <code>gcloud storage rm</code>.</td></tr>
+</table>
+
+<!-- ============ 14 ============ -->
+<h2>14. Chuleta de comandos y glosario</h2>
+<h3>Chuleta</h3>
+<table>
+  <tr><th>Quiero…</th><th>Comando</th></tr>
+  <tr><td>Ver mi proyecto activo</td><td><code>gcloud config get-value project</code></td></tr>
+  <tr><td>Cambiar de proyecto activo</td><td><code>gcloud config set project ID</code></td></tr>
+  <tr><td>Ver mis créditos/cuentas</td><td><code>gcloud billing accounts list</code></td></tr>
+  <tr><td>Ver quién paga un proyecto</td><td><code>gcloud billing projects describe ID</code></td></tr>
+  <tr><td>Cambiar la cuenta que paga</td><td><code>gcloud billing projects link ID --billing-account=CUENTA</code></td></tr>
+  <tr><td>Crear un proyecto</td><td><code>gcloud projects create ID --name="Nombre"</code></td></tr>
+  <tr><td>Habilitar un servicio</td><td><code>gcloud services enable SERVICIO --project ID</code></td></tr>
+  <tr><td>Dar un rol</td><td><code>gcloud projects add-iam-policy-binding ID --member=… --role=…</code></td></tr>
+  <tr><td>Publicar / actualizar la app</td><td><code>gcloud run deploy SERVICIO --source . --region us-central1 --allow-unauthenticated --max-instances 1</code></td></tr>
+  <tr><td>Ver despliegues</td><td><code>gcloud run revisions list --service SERVICIO --region us-central1</code></td></tr>
+  <tr><td>Ver logs recientes</td><td><code>gcloud logging read 'FILTRO' --freshness 1h --limit 20</code></td></tr>
+  <tr><td>Listar archivos de un bucket</td><td><code>gcloud storage ls -l -r gs://BUCKET</code></td></tr>
+  <tr><td>Credenciales para el código en local</td><td><code>gcloud auth application-default login</code></td></tr>
+  <tr><td>Ayuda de cualquier comando</td><td><code>gcloud COMANDO --help</code></td></tr>
+</table>
+
+<h3>Glosario</h3>
+<table>
+  <tr><th>Término</th><th>Significado</th></tr>
+  <tr><td>ADC</td><td>Application Default Credentials: cómo el código encuentra su identidad sin llaves.</td></tr>
+  <tr><td>API / servicio</td><td>Un producto de Google Cloud que se habilita por proyecto.</td></tr>
+  <tr><td>Artifact Registry</td><td>Donde se guardan las imágenes de contenedor que construye Cloud Build.</td></tr>
+  <tr><td>Bucket</td><td>Contenedor de archivos en Cloud Storage.</td></tr>
+  <tr><td>Cloud Build</td><td>Servicio que construye el contenedor a partir del código.</td></tr>
+  <tr><td>Contenedor / Dockerfile</td><td>Paquete con la app y todo lo que necesita para correr; el Dockerfile es la receta.</td></tr>
+  <tr><td>Cuenta de servicio</td><td>Identidad para programas (no personas).</td></tr>
+  <tr><td>IAM / rol / binding</td><td>Sistema de permisos: a quién se da qué rol.</td></tr>
+  <tr><td>Revisión</td><td>Versión inmutable de un servicio de Cloud Run creada en cada despliegue.</td></tr>
+  <tr><td>Token</td><td>Unidad en que los modelos miden texto o audio (y por la que cobran).</td></tr>
+  <tr><td>TTS</td><td>Text-to-speech: convertir texto en voz.</td></tr>
+  <tr><td>Vertex AI</td><td>La plataforma de IA de Google Cloud donde se usa Gemini con facturación del proyecto.</td></tr>
+</table>
+
+<!-- ============ 15 ============ -->
+<h2>15. Próximos pasos</h2>
+<ul>
+  <li><b>Proyecto de práctica <code>carlos-lab-gemini-2026</code>:</b> está vacío y vinculado al crédito anterior. Para experimentar con Gemini ahí:
+<pre>gcloud services enable aiplatform.googleapis.com --project carlos-lab-gemini-2026</pre>
+  Recuerda agregar <code>--project carlos-lab-gemini-2026</code> a los comandos para no tocar la app de Santa.</li>
+  <li><b>Cada crédito nuevo:</b> <code>gcloud billing accounts list</code> → <code>gcloud billing projects link …</code> → volver a crear la alerta de presupuesto en la cuenta nueva.</li>
+  <li><b>Explorar la consola:</b> Cloud Run → <i>Metrics</i>, <i>Revisions</i> y <i>Logs</i>; Firestore → datos de la colección <code>cartas</code>; Cloud Storage → bucket de voces.</li>
+  <li><b>No pausar ni borrar</b> el servicio de Santa hasta que el curso confirme su revisión.</li>
+</ul>
+<p class="pie">Este manual se irá ampliando con cada comando nuevo que usemos. Fuente: <code>docs/manual/manual-google-cloud.html</code> en el repositorio del proyecto.</p>
+
+</body>
+</html>
