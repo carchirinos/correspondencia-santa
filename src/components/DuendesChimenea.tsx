@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // Duendes que se asoman por los costados de la chimenea, miran al espectador
 // un instante y se vuelven a esconder, reapareciendo cada vez en otro punto.
@@ -53,6 +53,7 @@ interface Rasgos {
 }
 
 interface EstadoDuende {
+  asomo: number; // px que se desplaza hacia afuera
   lado: Lado;
   alto: number; // posición vertical en % del alto de la chimenea
   visible: boolean;
@@ -61,6 +62,8 @@ interface EstadoDuende {
 
 const TIEMPO_ASOMADO = 2200;
 const TIEMPO_SALIDA = 550;
+const INCLINACION = 45; // grados, como Santa: la cabeza afuera y el cuerpo tras la chimenea
+const ASOMO_IDEAL = 70; // px que se desplaza hacia afuera si hay espacio (cara completa)
 
 const azarEntero = (n: number) => Math.floor(Math.random() * n);
 
@@ -81,7 +84,9 @@ function nuevosRasgos(anteriores: Rasgos): Rasgos {
 }
 
 export function DuendesChimenea() {
+  const ref = useRef<HTMLDivElement>(null);
   const [duende, setDuende] = useState<EstadoDuende>({
+    asomo: ASOMO_IDEAL,
     lado: "izq",
     alto: 45,
     visible: false,
@@ -105,11 +110,15 @@ export function DuendesChimenea() {
         alto = alto > 50 ? alto - 25 : alto + 25;
       }
       const rasgos = nuevosRasgos(rasgosAnteriores);
+      // Los espacios a los lados de la chimenea son iguales (justify-evenly):
+      // se asoma solo lo que cabe en el espacio del borde izquierdo
+      const espacio = ref.current?.parentElement?.getBoundingClientRect().left ?? ASOMO_IDEAL;
+      const asomo = Math.max(30, Math.min(ASOMO_IDEAL, Math.round(espacio)));
 
-      setDuende({ lado, alto, rasgos, visible: false });
-      despues(60, () => setDuende({ lado, alto, rasgos, visible: true }));
+      setDuende({ asomo, lado, alto, rasgos, visible: false });
+      despues(60, () => setDuende({ asomo, lado, alto, rasgos, visible: true }));
       despues(60 + TIEMPO_ASOMADO, () =>
-        setDuende({ lado, alto, rasgos, visible: false })
+        setDuende({ asomo, lado, alto, rasgos, visible: false })
       );
       despues(60 + TIEMPO_ASOMADO + TIEMPO_SALIDA + 900 + Math.random() * 1800, () =>
         ciclo(lado, alto, rasgos)
@@ -127,19 +136,21 @@ export function DuendesChimenea() {
   }, []);
 
   const esIzq = duende.lado === "izq";
-  const transform = duende.visible
-    ? esIzq
-      ? "translateX(-72%) rotate(-12deg)"
-      : "translateX(72%) scaleX(-1) rotate(-12deg)"
-    : esIzq
-      ? "translateX(0)"
-      : "scaleX(-1)";
+  // Escondido: abajo y hacia adentro, tapado por la chimenea; visible: sale en diagonal.
+  // Del lado derecho se refleja (scaleX(-1)), así la inclinación también va hacia afuera.
+  const dx = duende.visible ? duende.asomo : -30;
+  const dy = duende.visible ? 0 : 20;
+  const transform = esIzq
+    ? `translate(${-dx}px, ${dy}px) rotate(${-INCLINACION}deg)`
+    : `translate(${dx}px, ${dy}px) scaleX(-1) rotate(${-INCLINACION}deg)`;
 
   return (
     <div
+      ref={ref}
       aria-hidden="true"
       className="pointer-events-none absolute h-[90px] w-[72px]"
       style={{
+        transformOrigin: "50% 50%",
         top: `${duende.alto}%`,
         left: esIzq ? 0 : undefined,
         right: esIzq ? undefined : 0,
@@ -159,7 +170,7 @@ function Duende({ rasgos }: { rasgos: Rasgos }) {
   const pecas = rasgos.piel === 2 ? "#4E2E1C" : "#B8764E";
 
   return (
-    <svg viewBox="0 0 64 80" className="h-full w-full drop-shadow-[0_3px_4px_rgba(0,0,0,0.35)]">
+    <svg viewBox="0 0 64 80" overflow="visible" className="h-full w-full overflow-visible drop-shadow-[0_3px_4px_rgba(0,0,0,0.35)]">
       {/* Gorro */}
       <path d="M11,35 C14,19 25,7 40,3 C36,12 44,22 52,35 Z" fill={u.gorro} />
       <path d="M22,20 C28,13 34,8 40,3 C37,10 39,15 42,20 Z" fill={u.brillo} opacity="0.6" />
@@ -203,7 +214,8 @@ function Duende({ rasgos }: { rasgos: Rasgos }) {
       <circle cx="31" cy="53.5" r="2.5" fill={p.nariz} />
       <path d="M25,58.5 Q31,64 37,58.5" stroke={p.boca} strokeWidth="1.8" strokeLinecap="round" fill="none" />
       {/* Túnica con cuello en picos */}
-      <path d="M13,67 Q31,72 50,67 L54,80 L9,80 Z" fill={u.tunica} />
+      {/* Se alarga por debajo del dibujo para que, inclinado, la orilla quede tras la chimenea */}
+      <path d="M13,67 Q31,72 50,67 L60,118 L3,118 Z" fill={u.tunica} />
       <path d="M13,66 L17.5,71.5 L22,66.5 L26.5,72 L31,67 L35.5,72 L40,66.5 L44.5,71.5 L50,66 L50,64 L13,64 Z" fill={u.detalle} />
       {/* Manos (mitones) sujetándose del borde de la chimenea */}
       <ellipse cx="49" cy="51" rx="5" ry="6" fill={u.detalle} />

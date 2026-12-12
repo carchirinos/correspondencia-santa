@@ -70,14 +70,14 @@
     opacity: 0;
   }
   15% {
-    opacity: 0.85;
+    opacity: 0.9;
   }
   50% {
-    transform: translate(30px, -80px) scale(1.9);
-    opacity: 0.6;
+    transform: translate(48px, -82px) scale(2);
+    opacity: 0.65;
   }
   100% {
-    transform: translate(80px, -150px) scale(2.9);
+    transform: translate(125px, -150px) scale(3);
     opacity: 0;
   }
 }
@@ -262,4 +262,26 @@
   text-shadow:
     0 0 0.6px rgba(31, 63, 122, 0.65),
     0.3px 0.3px 0.4px rgba(31, 63, 122, 0.3);
+}
+
+/* Santa saluda moviendo el brazo desde el hombro */
+.santa-saluda {
+  transform-box: view-box;
+  transform-origin: 85px 108px;
+  animation: santa-saluda 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes santa-saluda {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .santa-saluda {
+    animation: none;
+  }
 }

@@ -55,11 +55,17 @@ export function FormularioCarta({
         aria-hidden="true"
         className="pointer-events-none absolute bottom-full right-[1%] z-20 h-44 w-24 translate-y-7"
       >
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+        {Array.from({ length: 15 }, (_, i) => i).map((i) => (
           <span
             key={i}
             className="chimney-smoke"
-            style={{ animationDelay: `${i * 0.85}s`, left: `${(i % 3) * 9}px` }}
+            style={{
+              animationDelay: `${i * 0.44}s`,
+              left: `${(i % 4) * 7}px`,
+              // Variación de tamaño entre bocanadas para que el humo se vea más denso
+              width: `${52 + (i % 3) * 8}px`,
+              height: `${52 + (i % 3) * 8}px`,
+            }}
           />
         ))}
       </div>

@@ -5,6 +5,7 @@ import { BuzonNavideno, type PestanaBuzon } from "@/components/BuzonNavideno";
 import { FondoInvierno } from "@/components/FondoInvierno";
 import { FormularioCarta } from "@/components/FormularioCarta";
 import { MusicaNavidena } from "@/components/MusicaNavidena";
+import { SantaBuzon } from "@/components/SantaBuzon";
 import type { CartaRecord } from "@/lib/santa";
 
 const CARTAS_POR_PAGINA = 10;
@@ -165,7 +166,8 @@ export default function HomePage() {
       <FondoInvierno />
 
       <header className="relative z-10 shrink-0 border-b border-[#E7D7C2] bg-[#9B1C2E] text-white shadow-sm">
-        <div className="mx-auto flex max-w-7xl flex-col gap-1.5 px-4 py-3.5 sm:flex-row lg:py-2.5 sm:items-center sm:justify-between sm:px-6 lg:px-10">
+        {/* En escritorio se alinea con los paneles: mismo margen lateral que el espacio entre ellos */}
+        <div className="mx-auto flex max-w-7xl flex-col gap-1.5 px-4 py-3.5 sm:flex-row lg:py-2.5 sm:items-center sm:justify-between sm:px-6 lg:max-w-none lg:px-[max(3rem,calc((100vw-72rem)/3))]">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FCE4C8]">
               Servicio Postal del Polo Norte
@@ -185,9 +187,10 @@ export default function HomePage() {
       </header>
 
       <main className="relative z-10 w-full flex-1 py-4 lg:min-h-0">
-        {/* Dos mitades exactas de la pantalla; cada panel va centrado en la suya */}
-        <div className="grid grid-cols-1 gap-6 lg:h-full lg:min-h-0 lg:grid-cols-2 lg:gap-0">
-          <div className="flex justify-center px-4 sm:px-6 lg:min-h-0 lg:px-10">
+        {/* Mismo espacio en el borde izquierdo, entre los paneles y en el borde derecho
+            (justify-evenly); cada panel mide hasta 36rem y deja al menos 3rem en cada espacio */}
+        <div className="grid grid-cols-1 gap-6 lg:flex lg:h-full lg:min-h-0 lg:justify-evenly lg:gap-0">
+          <div className="flex justify-center px-4 sm:px-6 lg:min-h-0 lg:w-[min(36rem,calc((100vw-9rem)/2))] lg:px-0">
           <FormularioCarta
             nombre={nombre}
             ciudad={ciudad}
@@ -201,8 +204,11 @@ export default function HomePage() {
           />
           </div>
 
-          <div className="flex justify-center px-4 sm:px-6 lg:min-h-0 lg:px-10">
+          <div className="flex justify-center px-4 sm:px-6 lg:min-h-0 lg:w-[min(36rem,calc((100vw-9rem)/2))] lg:px-0">
 
+          {/* Contenedor del buzón: Santa se asoma por su costado derecho */}
+          <div className="relative w-full max-w-xl lg:h-full lg:min-h-0">
+          <SantaBuzon />
           <BuzonNavideno
             pestanaActiva={pestanaActiva}
             onCambiarPestana={setPestanaActiva}
@@ -217,6 +223,7 @@ export default function HomePage() {
             onCargarMas={cargarMasCartas}
             onSeleccionarCarta={manejarSeleccionCarta}
           />
+          </div>
           </div>
         </div>
       </main>
