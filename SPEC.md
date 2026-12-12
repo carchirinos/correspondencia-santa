@@ -14,6 +14,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 - **UI & Lenguaje:** React `19.3.1`, TypeScript `^5`
 - **Estilos:** Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`) y tipografías `Fraunces` + `Plus_Jakarta_Sans` + `Parisienne` (manuscrita, clase `font-pluma`) vía `next/font/google`
 - **Linting:** ESLint (`eslint-config-next`)
+- **Base de datos:** Google Cloud Firestore (modo nativo, base `(default)` en `us-central1`) con el SDK oficial `@google-cloud/firestore`, autenticado por ADC sin claves
 - **Contenedorización y despliegue:** Docker multi-etapa (`node:22-alpine`) en puerto `8080` (`0.0.0.0`), compatible con Google Cloud Run
 
 ---
@@ -41,6 +42,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 
 ### Postal de Santa (`src/components/BuzonNavideno.tsx`)
 - Al enviar una carta, muestra el estado de carga `"Los elfos están entregando tu carta..."`.
+- Arriba de la postal aparece la **carta original del remitente** como una notita de papel ligeramente inclinada, en letra manuscrita con tinta azul (`.tinta-azul`) y firmada con su nombre y ciudad.
 - Al recibir la respuesta de `POST /api/carta`, despliega una postal navideña con borde tipo correo aéreo (`.airmail-border`), sello oficial del Polo Norte, nombre y ciudad del destinatario, fecha de recepción y el mensaje firmado por Santa Claus.
 
 ### Escritorio de madera y papel antiguo (`BuzonNavideno.tsx` + `globals.css`)
@@ -50,9 +52,14 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 - En la línea de la firma "Santa Claus", alineado a la derecha sobre "Taller de Santa Claus" del pie, aparece un sello de cera roja derretida con la cara de Santa en relieve (`src/components/SelloDeCera.tsx`, SVG original). La firma se separa de la última línea de la respuesta en el componente, sin modificar `src/lib/santa.ts`.
 
 ### Cartas recientes (`src/components/BuzonNavideno.tsx` + `GET /api/carta`)
-- Segunda pestaña del buzón que consulta `GET /api/carta` al cargar la página y se actualiza con cada envío exitoso.
-- Lista las cartas enviadas (hasta 50 en memoria, de la más reciente a la más antigua) mostrando remitente, ciudad, fecha y extracto.
-- Al hacer clic en cualquier carta de la lista, se abre su postal de respuesta correspondiente en la pestaña **"Postal de Santa"**.
+- Segunda pestaña del buzón. Al cargar la página pide la primera página de `GET /api/carta` y se actualiza con cada envío exitoso.
+- **Contador del total:** "Santa ha recibido N cartas" y la pestaña "Cartas recientes (N)" muestran el total real guardado, no solo las cartas cargadas.
+- **Carga al bajar (scroll infinito):** se muestran 10 cartas; al acercarse al final de la lista un `IntersectionObserver` pide las 10 siguientes, con los mensajes "Los elfos traen más cartas…" y "No hay más cartas en el buzón". Si falla una carga aparece un botón para reintentar.
+- Cada carta muestra remitente, ciudad, fecha y extracto (de la más reciente a la más antigua). Al hacer clic se abre su postal (con la carta original) en la pestaña **"Postal de Santa"**.
+
+### API `/api/carta` (`src/app/api/carta/route.ts`)
+- `GET /api/carta?limite=10&despues=<cursor>` devuelve `{ cartas, total, siguiente }`: una página ordenada por fecha descendente (máximo 30 por página), el total de cartas y el cursor de la página siguiente (`null` si no hay más). Un cursor inválido devuelve la primera página. Si la base de datos falla responde `503` con un mensaje.
+- `POST /api/carta` valida y genera la respuesta igual que antes, la guarda y devuelve `{ carta, guardada }`. Si el guardado falla, Santa responde igual (`guardada: false`) y el error queda en los logs.
 
 ---
 
@@ -83,7 +90,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
     │   └── FormularioCarta.tsx       # Formulario en forma de chimenea con chips de sugerencias y validaciones
     └── lib/
         ├── santa.ts                  # Tipos y función generarRespuesta() con plantillas
-        └── store.ts                  # Almacenamiento en memoria del servidor
+        └── store.ts                  # Almacenamiento: Firestore (persistente) o memoria (solo local)
 ```
 
 ---
@@ -94,13 +101,19 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
    ```bash
    npm install
    ```
-2. Iniciar el servidor de desarrollo:
+2. (Opcional) Usar Firestore real en local: autenticarse una vez con `gcloud auth application-default login` y crear `.env.local` con:
+   ```bash
+   GOOGLE_CLOUD_PROJECT=gdp-event-e52who
+   FIRESTORE_COLECCION=cartas-dev
+   ```
+   Sin este archivo, la app usa memoria.
+3. Iniciar el servidor de desarrollo:
    ```bash
    npm run dev
    ```
    Abrir [http://localhost:3000](http://localhost:3000) en el navegador.
 
-3. (Opcional) Verificar linting, compilación y servidor `standalone` de producción:
+4. (Opcional) Verificar linting, compilación y servidor `standalone` de producción:
    ```bash
    npm run lint
    npm run build
@@ -117,12 +130,22 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
    ```bash
    gcloud config set project TU_PROJECT_ID
    ```
+   En proyectos nuevos, la cuenta que construye la imagen necesita el rol Cloud Run Builder:
+   ```bash
+   gcloud projects add-iam-policy-binding TU_PROJECT_ID --member="serviceAccount:TU_PROJECT_NUMBER-compute@developer.gserviceaccount.com" --role="roles/run.builder"
+   ```
+   Para la persistencia, habilitar Firestore y crear la base de datos (una sola vez):
+   ```bash
+   gcloud services enable firestore.googleapis.com
+   gcloud firestore databases create --location=us-central1
+   ```
 2. Desplegar directamente desde el código fuente:
    ```bash
    gcloud run deploy correspondencia-santa \
      --source . \
      --region us-central1 \
-     --allow-unauthenticated
+     --allow-unauthenticated \
+     --max-instances 1
    ```
    Cloud Run construirá la imagen usando el `Dockerfile` y expondrá la aplicación en la URL HTTPS asignada al servicio.
 
@@ -131,7 +154,12 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
 ## 7. Decisiones tomadas
 
 - **Respuestas con plantillas prediseñadas (`src/lib/santa.ts`):** por ahora `generarRespuesta({ nombre, ciudad, carta })` selecciona aleatoriamente entre 5 plantillas cálidas en español que mencionan a los elfos, a Rodolfo o al trineo. Se aisló en una sola función para poder sustituirla por una llamada a un modelo de IA sin cambiar los endpoints ni el frontend.
-- **Almacenamiento en memoria (`src/lib/store.ts`):** las cartas se guardan en un arreglo en memoria respaldado por `globalThis` (con un máximo de 50 registros). Esto evita configurar una base de datos en esta primera etapa, aunque implica que las cartas se pierden si se reinicia el servidor o escala a múltiples instancias en Cloud Run.
+- **Persistencia con Firestore (`src/lib/store.ts`):** cada carta es un documento de la colección `cartas` (id = id de la carta). Se eligió Firestore por no tener servidor que administrar, su capa gratuita, la autenticación sin claves desde Cloud Run y por traer paginación con cursores y `count()`. Cloud SQL se descartó por su costo fijo y un archivo en Cloud Storage por los conflictos de escritura simultánea.
+  - **Selección del almacén:** Firestore se usa en Cloud Run (detectado por `K_SERVICE`) o si se define `GOOGLE_CLOUD_PROJECT` o `CARTAS_ALMACEN=firestore`. Sin configuración, en local se usa memoria como último recurso (máx. 200 cartas, se pierden al reiniciar) y se avisa en la consola.
+  - **Variables de entorno:** `GOOGLE_CLOUD_PROJECT` (proyecto, solo en local), `FIRESTORE_COLECCION` (por defecto `cartas`; en local se usa `cartas-dev` para no mezclar pruebas con cartas reales) y `CARTAS_ALMACEN` (`firestore` o `memoria`, opcional). En local van en `.env.local`, que está excluido de git y del despliegue.
+  - **Paginación:** orden por `fecha` descendente y luego por id del documento; el cursor es `[fecha, id]` en base64url. El total se calcula con la agregación `count()` de Firestore.
+  - **Empaquetado:** `@google-cloud/firestore` está en `serverExternalPackages` (`next.config.ts`) para que Next no lo empaquete y la salida `standalone` lo copie con sus archivos de gRPC.
+  - **Permisos:** en Cloud Run se usa la cuenta de servicio predeterminada de Compute Engine, que ya tiene acceso a Firestore por su rol de editor.
 - **Validación estricta en API y cliente:** `POST /api/carta` valida tipos, campos no vacíos tras `trim()` y el límite de 500 caracteres antes de generar y almacenar la respuesta.
 - **Diseño de dos paneles centrado y ajustado al alto de pantalla:** en escritorio (`lg` en adelante), la vista principal (`src/app/page.tsx`) ocupa `100dvh` para que todos los controles quepan verticalmente sin scroll de página, dividida en dos mitades exactas del ancho de la pantalla (`lg:grid-cols-2 lg:gap-0`, sin contenedor de ancho máximo), con la chimenea centrada en la mitad izquierda y el buzón centrado en la mitad derecha (cada panel `max-w-xl`); en móvil ambos paneles se apilan verticalmente. Para que el formulario quepa sin scroll en pantallas bajas (probado de 1280×720 a 1440×900), el cuadro de la carta no tiene altura fija: ocupa el espacio sobrante y se encoge hasta un mínimo de unas 3 líneas (`lg:flex-1 lg:min-h-[4.5rem]`).
 - **Decoraciones de la chimenea fuera del panel:** la nieve y el humo están en un contenedor envolvente (no dentro de la `<section>` con `overflow-hidden`) para que puedan sobresalir de los bordes; son `aria-hidden` y `pointer-events-none`, así que no afectan la accesibilidad ni los clics.
@@ -144,5 +172,4 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
 ## 8. Pendientes
 
 - **Conectar un modelo de IA:** reemplazar el cuerpo de `generarRespuesta` en `src/lib/santa.ts` por una llamada a un LLM (por ejemplo, Gemini API) manteniendo la firma actual (o pasándola a `async`) y agregando manejo de claves mediante variables de entorno/Secret Manager.
-- **Persistencia permanente:** migrar `src/lib/store.ts` a una base de datos persistente (por ejemplo, Cloud Firestore o PostgreSQL) para conservar las cartas entre reinicios y compartir el buzón de "Cartas recientes" entre todas las instancias de Cloud Run.
 - **Pruebas automatizadas:** agregar pruebas unitarias/integración para `generarRespuesta`, las validaciones de `/api/carta` y los componentes de UI.

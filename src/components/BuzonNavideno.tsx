@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, type ReactNode } from "react";
 import type { CartaRecord } from "@/lib/santa";
 import { SelloDeCera } from "@/components/SelloDeCera";
 
@@ -12,6 +13,11 @@ interface BuzonNavidenoProps {
   postalActual: CartaRecord | null;
   cartasRecientes: CartaRecord[];
   cargandoRecientes: boolean;
+  totalCartas: number;
+  hayMasCartas: boolean;
+  cargandoMas: boolean;
+  errorRecientes: string | null;
+  onCargarMas: () => void;
   onSeleccionarCarta: (carta: CartaRecord) => void;
 }
 
@@ -33,6 +39,11 @@ export function BuzonNavideno({
   postalActual,
   cartasRecientes,
   cargandoRecientes,
+  totalCartas,
+  hayMasCartas,
+  cargandoMas,
+  errorRecientes,
+  onCargarMas,
   onSeleccionarCarta,
 }: BuzonNavidenoProps) {
   return (
@@ -82,7 +93,7 @@ export function BuzonNavideno({
                 : "text-[#4D3B32] hover:text-[#241914]"
             }`}
           >
-            Cartas recientes ({cartasRecientes.length})
+            Cartas recientes ({totalCartas})
           </button>
         </div>
       </div>
@@ -107,6 +118,19 @@ export function BuzonNavideno({
       ) : pestanaActiva === "postal" ? (
         postalActual ? (
           <div className="flex-1 min-h-0 overflow-y-auto pr-0.5">
+            {/* Carta original del remitente: notita con tinta azul */}
+            <div className="papel-antiguo-claro mx-3 mb-3 -rotate-1 rounded-md border border-[#C9A86E]/70 px-4 py-3 shadow-[0_4px_10px_rgba(50,28,10,0.45)]">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-[#1F3F7A]">
+                La carta de {postalActual.nombre}
+              </p>
+              <p className="tinta-azul mt-1 whitespace-pre-line font-pluma text-[19px] leading-snug sm:text-xl">
+                {postalActual.carta}
+              </p>
+              <p className="tinta-azul mt-1 text-right font-pluma text-lg">
+                — {postalActual.nombre}, {postalActual.ciudad}
+              </p>
+            </div>
+
             <div className="airmail-border rounded-2xl p-1.5 shadow-[0_6px_16px_rgba(50,28,10,0.5)]">
               <article className="papel-antiguo-claro rounded-[13px] p-4 sm:p-5">
                 <div className="mb-3 flex flex-wrap items-start justify-between gap-3 border-b border-[#B8925A]/40 pb-2.5">
@@ -164,6 +188,16 @@ export function BuzonNavideno({
         <div className="flex flex-1 items-center justify-center py-10 text-sm font-semibold text-[#F2DFCE]">
           Cargando cartas recientes del buzón...
         </div>
+      ) : cartasRecientes.length === 0 && errorRecientes ? (
+        <div
+          role="alert"
+          className="flex flex-1 flex-col items-center justify-center rounded-2xl papel-antiguo-claro border-2 border-dashed border-[#B8925A]/70 px-6 py-10 text-center shadow-[0_4px_10px_rgba(50,28,10,0.4)]"
+        >
+          <p className="font-serif text-lg font-bold text-[#8B1626]">
+            El buzón está atascado por la nieve
+          </p>
+          <p className="mt-1.5 text-xs text-[#5C4A42] sm:text-sm">{errorRecientes}</p>
+        </div>
       ) : cartasRecientes.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center rounded-2xl papel-antiguo-claro border-2 border-dashed border-[#B8925A]/70 px-6 py-10 text-center shadow-[0_4px_10px_rgba(50,28,10,0.4)]">
           <p className="font-serif text-lg font-bold text-[#241914]">
@@ -174,7 +208,13 @@ export function BuzonNavideno({
           </p>
         </div>
       ) : (
-        <ul className="flex-1 min-h-0 space-y-2.5 overflow-y-auto pr-1">
+        <ListaCartas
+          totalCartas={totalCartas}
+          hayMasCartas={hayMasCartas}
+          cargandoMas={cargandoMas}
+          errorRecientes={errorRecientes}
+          onCargarMas={onCargarMas}
+        >
           {cartasRecientes.map((item) => (
             <li key={item.id}>
               <button
@@ -204,7 +244,7 @@ export function BuzonNavideno({
               </button>
             </li>
           ))}
-        </ul>
+        </ListaCartas>
       )}
     </section>
   );
@@ -226,6 +266,75 @@ function CuerpoConFirma({ respuesta }: { respuesta: string }) {
         )}
         {/* Alineado a la derecha, sobre "Taller de Santa Claus" del pie */}
         <SelloDeCera className="mr-6 h-[78px] w-[78px] shrink-0 -rotate-6 sm:mr-8" />
+      </div>
+    </div>
+  );
+}
+
+// Lista de cartas recientes: contador del total y carga automática al llegar al final
+function ListaCartas({
+  totalCartas,
+  hayMasCartas,
+  cargandoMas,
+  errorRecientes,
+  onCargarMas,
+  children,
+}: {
+  totalCartas: number;
+  hayMasCartas: boolean;
+  cargandoMas: boolean;
+  errorRecientes: string | null;
+  onCargarMas: () => void;
+  children: ReactNode;
+}) {
+  const contenedorRef = useRef<HTMLDivElement>(null);
+  const sensorRef = useRef<HTMLLIElement>(null);
+
+  useEffect(() => {
+    const sensor = sensorRef.current;
+    if (!sensor || !hayMasCartas) return;
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        if (entradas.some((e) => e.isIntersecting)) onCargarMas();
+      },
+      { root: contenedorRef.current, rootMargin: "0px 0px 160px 0px" }
+    );
+    observador.observe(sensor);
+    return () => observador.disconnect();
+  }, [hayMasCartas, onCargarMas]);
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <p className="mb-2.5 flex shrink-0 items-center gap-2 text-sm font-semibold text-[#FCE4C8] drop-shadow-[0_1px_1px_rgba(40,10,4,0.6)]">
+        <span aria-hidden="true">📬</span>
+        Santa ha recibido{" "}
+        <span className="rounded-full bg-[#F3E4BF] px-2 py-0.5 font-bold tabular-nums text-[#9B1C2E] drop-shadow-none">
+          {totalCartas.toLocaleString("es-MX")}
+        </span>
+        {totalCartas === 1 ? "carta" : "cartas"}
+      </p>
+
+      <div ref={contenedorRef} className="min-h-0 flex-1 overflow-y-auto pr-1">
+        <ul className="space-y-2.5">
+          {children}
+          <li ref={sensorRef} aria-live="polite" className="py-2 text-center text-xs font-semibold text-[#F2DFCE]">
+            {cargandoMas
+              ? "Los elfos traen más cartas…"
+              : errorRecientes
+                ? (
+                  <button
+                    type="button"
+                    onClick={onCargarMas}
+                    className="rounded-full bg-[#F3E4BF] px-3 py-1 text-[#8B1626] shadow-sm hover:bg-white"
+                  >
+                    No pudimos traer más cartas. Reintentar
+                  </button>
+                )
+                : hayMasCartas
+                  ? "Baja para ver más cartas"
+                  : "No hay más cartas en el buzón ✦"}
+          </li>
+        </ul>
       </div>
     </div>
   );

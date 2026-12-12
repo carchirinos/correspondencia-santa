@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   output: "standalone",
+  // El SDK de Firestore (gRPC y archivos .proto) se carga desde node_modules
+  serverExternalPackages: ["@google-cloud/firestore"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

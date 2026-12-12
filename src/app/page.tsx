@@ -1,11 +1,19 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { BuzonNavideno, type PestanaBuzon } from "@/components/BuzonNavideno";
 import { FondoInvierno } from "@/components/FondoInvierno";
 import { FormularioCarta } from "@/components/FormularioCarta";
 import { MusicaNavidena } from "@/components/MusicaNavidena";
 import type { CartaRecord } from "@/lib/santa";
+
+const CARTAS_POR_PAGINA = 10;
+
+interface PaginaCartas {
+  cartas: CartaRecord[];
+  total: number;
+  siguiente: string | null;
+}
 
 export default function HomePage() {
   const [nombre, setNombre] = useState("");
@@ -18,33 +26,69 @@ export default function HomePage() {
   const [postalActual, setPostalActual] = useState<CartaRecord | null>(null);
   const [cartasRecientes, setCartasRecientes] = useState<CartaRecord[]>([]);
   const [cargandoRecientes, setCargandoRecientes] = useState(true);
+  const [totalCartas, setTotalCartas] = useState(0);
+  const [siguienteCursor, setSiguienteCursor] = useState<string | null>(null);
+  const [cargandoMas, setCargandoMas] = useState(false);
+  const [errorRecientes, setErrorRecientes] = useState<string | null>(null);
+  const pidiendoPagina = useRef(false);
+
+  // Pide una página de cartas; sin cursor es la primera página
+  const pedirPagina = useCallback(async (cursor: string | null) => {
+    const params = new URLSearchParams({ limite: String(CARTAS_POR_PAGINA) });
+    if (cursor) params.set("despues", cursor);
+    const res = await fetch(`/api/carta?${params}`, { cache: "no-store" });
+    const data = (await res.json()) as Partial<PaginaCartas> & { error?: string };
+    if (!res.ok || !Array.isArray(data.cartas)) {
+      throw new Error(data.error ?? "No pudimos abrir el buzón.");
+    }
+    return data as PaginaCartas;
+  }, []);
 
   useEffect(() => {
     let cancelado = false;
+    pidiendoPagina.current = true;
 
-    async function cargarCartasRecientes() {
-      try {
-        const res = await fetch("/api/carta", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = (await res.json()) as { cartas?: CartaRecord[] };
-        if (!cancelado && Array.isArray(data.cartas)) {
-          setCartasRecientes(data.cartas);
-        }
-      } catch {
-        // Mantenemos el estado actual si falla la carga inicial
-      } finally {
-        if (!cancelado) {
-          setCargandoRecientes(false);
-        }
-      }
-    }
-
-    void cargarCartasRecientes();
+    pedirPagina(null)
+      .then((pagina) => {
+        if (cancelado) return;
+        setCartasRecientes(pagina.cartas);
+        setTotalCartas(pagina.total);
+        setSiguienteCursor(pagina.siguiente);
+      })
+      .catch((e: unknown) => {
+        if (!cancelado) setErrorRecientes(e instanceof Error ? e.message : String(e));
+      })
+      .finally(() => {
+        pidiendoPagina.current = false;
+        if (!cancelado) setCargandoRecientes(false);
+      });
 
     return () => {
       cancelado = true;
     };
-  }, []);
+  }, [pedirPagina]);
+
+  // Carga la página siguiente (se llama al llegar al final de la lista)
+  const cargarMasCartas = useCallback(async () => {
+    if (!siguienteCursor || pidiendoPagina.current) return;
+    pidiendoPagina.current = true;
+    setCargandoMas(true);
+    try {
+      const pagina = await pedirPagina(siguienteCursor);
+      setCartasRecientes((previas) => {
+        const vistas = new Set(previas.map((c) => c.id));
+        return [...previas, ...pagina.cartas.filter((c) => !vistas.has(c.id))];
+      });
+      setTotalCartas(pagina.total);
+      setSiguienteCursor(pagina.siguiente);
+      setErrorRecientes(null);
+    } catch (e) {
+      setErrorRecientes(e instanceof Error ? e.message : String(e));
+    } finally {
+      pidiendoPagina.current = false;
+      setCargandoMas(false);
+    }
+  }, [pedirPagina, siguienteCursor]);
 
   async function manejarEnvio(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -97,6 +141,7 @@ export default function HomePage() {
         data.carta!,
         ...previas.filter((item) => item.id !== data.carta!.id),
       ]);
+      setTotalCartas((total) => total + 1);
       setCarta("");
     } catch {
       setError(
@@ -162,6 +207,11 @@ export default function HomePage() {
             postalActual={postalActual}
             cartasRecientes={cartasRecientes}
             cargandoRecientes={cargandoRecientes}
+            totalCartas={totalCartas}
+            hayMasCartas={siguienteCursor !== null}
+            cargandoMas={cargandoMas}
+            errorRecientes={errorRecientes}
+            onCargarMas={cargarMasCartas}
             onSeleccionarCarta={manejarSeleccionCarta}
           />
           </div>
