@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import type { CartaRecord } from "@/lib/santa";
 import { SelloDeCera } from "@/components/SelloDeCera";
 import { ElfoMensajero } from "@/components/ElfoMensajero";
+import { VozDeSanta } from "@/components/VozDeSanta";
 
 export type PestanaBuzon = "postal" | "recientes";
 
@@ -149,6 +150,7 @@ export function BuzonNavideno({
 
                 <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#B8925A]/40 pt-2.5 text-xs text-[#5A4130]">
                   <span>Recibida: {formatearFecha(postalActual.fecha)}</span>
+                  <VozDeSanta id={postalActual.id} />
                   <span className="font-semibold text-[#184E3A]">
                     ★ Taller de Santa Claus
                   </span>
@@ -217,13 +219,16 @@ export function BuzonNavideno({
                       {formatearFecha(item.fecha)}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onSeleccionarCarta(item)}
-                    className="shrink-0 rounded-lg border border-[#2D6E55] bg-[#184E3A] px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#123D2D] focus:outline-none focus:ring-2 focus:ring-[#F6D365] sm:text-sm"
-                  >
-                    Ver postal
-                  </button>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <VozDeSanta id={item.id} compacta />
+                    <button
+                      type="button"
+                      onClick={() => onSeleccionarCarta(item)}
+                      className="shrink-0 rounded-lg border border-[#2D6E55] bg-[#184E3A] px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#123D2D] focus:outline-none focus:ring-2 focus:ring-[#F6D365] sm:text-sm"
+                    >
+                      Ver postal
+                    </button>
+                  </div>
                 </header>
 
                 {/* Carta del remitente */}

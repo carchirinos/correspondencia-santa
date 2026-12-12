@@ -152,6 +152,15 @@ export async function agregarCarta(carta: CartaRecord): Promise<void> {
   if (lista.length > MAX_CARTAS_EN_MEMORIA) lista.length = MAX_CARTAS_EN_MEMORIA;
 }
 
+/** Una carta por su id, o null si no existe. */
+export async function obtenerCarta(id: string): Promise<CartaRecord | null> {
+  if (ALMACEN === "firestore") {
+    const documento = await db().collection(COLECCION).doc(id).get();
+    return documento.exists ? aCarta(documento.id, documento.data() ?? {}) : null;
+  }
+  return listaEnMemoria().find((c) => c.id === id) ?? null;
+}
+
 export async function obtenerPaginaCartas(
   limite: number = LIMITE_POR_DEFECTO,
   cursor: string | null = null

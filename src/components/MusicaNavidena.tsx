@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // y el botón la apaga o la enciende. Siempre carga encendida.
 
 const VOLUMEN = 0.07; // volumen general bajo
+const VOLUMEN_CON_SANTA = 0.2; // fracción del volumen mientras Santa habla
 const PULSO = 60 / 150; // segundos por negra (150 bpm)
 
 // Notas MIDI
@@ -146,6 +147,7 @@ export function MusicaNavidena() {
   const [sonando, setSonando] = useState(true);
   const reproductor = useRef<Reproductor | null>(null);
   const botonRef = useRef<HTMLButtonElement>(null);
+  const hablaSanta = useRef(false);
 
   const detener = useCallback(() => {
     const r = reproductor.current;
@@ -176,7 +178,10 @@ export function MusicaNavidena() {
     contextosAbiertos.add(ctx);
     const maestro = ctx.createGain();
     maestro.gain.setValueAtTime(0, ctx.currentTime);
-    maestro.gain.linearRampToValueAtTime(VOLUMEN, ctx.currentTime + 1.5);
+    maestro.gain.linearRampToValueAtTime(
+      hablaSanta.current ? VOLUMEN * VOLUMEN_CON_SANTA : VOLUMEN,
+      ctx.currentTime + 1.5,
+    );
     maestro.connect(ctx.destination);
 
     const ruido = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.15), ctx.sampleRate);
@@ -228,6 +233,21 @@ export function MusicaNavidena() {
     eventos.forEach((n) => document.addEventListener(n, alInteractuar, true));
     return quitar;
   }, [iniciar]);
+
+  // Mientras Santa lee una carta en voz alta, la música baja casi hasta el silencio
+  useEffect(() => {
+    const alHablarSanta = (e: Event) => {
+      hablaSanta.current = Boolean((e as CustomEvent<{ hablando: boolean }>).detail?.hablando);
+      const r = reproductor.current;
+      if (!r || r.ctx.state === "closed") return;
+      const ahora = r.ctx.currentTime;
+      r.maestro.gain.cancelScheduledValues(ahora);
+      r.maestro.gain.setValueAtTime(r.maestro.gain.value, ahora);
+      r.maestro.gain.linearRampToValueAtTime(hablaSanta.current ? VOLUMEN * VOLUMEN_CON_SANTA : VOLUMEN, ahora + 0.6);
+    };
+    window.addEventListener("santa-voz", alHablarSanta);
+    return () => window.removeEventListener("santa-voz", alHablarSanta);
+  }, []);
 
   // Pausa cuando la pestaña no está visible y limpieza al desmontar
   useEffect(() => {

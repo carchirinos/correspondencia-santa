@@ -15,7 +15,8 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 - **Estilos:** Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`) y tipografías `Fraunces` + `Plus_Jakarta_Sans` + `Parisienne` (manuscrita, clase `font-pluma`) vía `next/font/google`
 - **Linting:** ESLint (`eslint-config-next`)
 - **Base de datos:** Google Cloud Firestore (modo nativo, base `(default)` en `us-central1`) con el SDK oficial `@google-cloud/firestore`, autenticado por ADC sin claves
-- **IA:** Gemini en Vertex AI (de pago, con los créditos del proyecto) mediante el SDK `@google/genai`, endpoint `global`, autenticado por ADC sin API keys; modelo principal `gemini-3.8-flash` y de respaldo `gemini-3.5-flash-lite`
+- **IA:** Gemini en Vertex AI (de pago, con los créditos del proyecto) mediante el SDK `@google/genai`, endpoint `global`, autenticado por ADC sin API keys; modelo principal `gemini-3.8-flash` y de respaldo `gemini-3.5-flash-lite`; voz de Santa con Gemini TTS (`gemini-3.1-flash-tts-preview`, voz `Charon`)
+- **Almacenamiento de audio:** Google Cloud Storage (`@google-cloud/storage`), bucket `gdp-event-e52who-voces-santa` en `us-central1`, como caché de las lecturas en voz
 - **Contenedorización y despliegue:** Docker multi-etapa (`node:22-alpine`) en puerto `8080` (`0.0.0.0`), compatible con Google Cloud Run
 
 ---
@@ -102,9 +103,25 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 - Cada carta guarda en Firestore el campo `origen` (`gemini` o `plantilla`), para saber cuántas veces hizo falta el respaldo. Las cartas anteriores no lo tienen.
 - **Tiempos medidos en local:** unos 4 s con Gemini; 2.6 s con el respaldo por modelo inexistente; 0.5 s hasta la plantilla cuando no hay permiso.
 
+### Santa lee su respuesta en voz alta (`src/components/VozDeSanta.tsx` + `src/lib/voz.ts` + `POST /api/voz`)
+
+- **Botones:** "🔊 Escuchar a Santa" en el pie de la postal, y un botón cuadrado rojo con bocina blanca junto a "Ver postal" en cada carta reciente. No cambian la estructura de las tarjetas: el aviso de error flota debajo del botón sin mover la carta. Mientras carga, el botón dice "Jo, jo, jo…" con 🎅; mientras habla, "Detener". Al cambiar de pestaña o de postal la voz se detiene.
+- **Voz:** Gemini TTS en Vertex AI, modelo `gemini-3.1-flash-tts-preview`, voz `Charon`, `languageCode: "es-MX"` y la instrucción de actuación aprobada (Santa mayor, voz muy grave y resonante, ritmo natural y sonrisa en la voz). Se descartaron `gemini-2.5-flash-tts` (risa débil), las voces `Algenib` y `Orus`, y Chirp 3 HD (suena a locutor y no acepta indicaciones de actuación).
+- **Risa fija:** el modelo no respeta un número exacto de "JO", así que la risa aprobada (5 JO parejos, el último alargado; 3.1 s) es un clip fijo, `public/voz/risa-santa.mp3` (MP3 de 96 kbps convertido de `docs/voz-santa/risa-santa-5jo.wav`). Suena al instante al pulsar el botón, mientras el servidor prepara la lectura, y luego hay una pausa de 0.3 s. Al texto se le quita el "¡Jo, jo, jo!" inicial que escribe Gemini (`textoParaVoz()`; no afecta palabras como "José") para que la risa no se repita.
+- **Streaming:** `POST /api/voz` responde PCM de 16 bits, 24 kHz, mono (`X-Voz-Formato: pcm-s16le-24000-mono`) conforme Gemini lo genera (`generateContentStream`). El navegador agrupa los trozos en bloques de ≥ 0.25 s y los agenda uno tras otro con Web Audio, así empieza a hablar en 1–2 s aunque la lectura completa tarde unos 25 s en generarse.
+- **Caché:** al terminar, el audio completo se guarda en `gs://gdp-event-e52who-voces-santa/voces/<colección>/<id>.pcm` antes de cerrar la respuesta (Cloud Run quita la CPU al terminar). Las siguientes veces sale de ahí (`X-Voz-Origen: cache`), en menos de 1 s y sin costo de Gemini. Si el bucket no está disponible, la voz funciona igual y solo se avisa en los logs. Si el navegador corta la conexión a medias, se detiene Gemini y no se guarda audio incompleto.
+- **Límites contra el gasto:** la ruta solo recibe el `id` de una carta existente (nadie puede generar voz con textos arbitrarios); una misma carta no se genera dos veces a la vez (`409`); como máximo 3 lecturas nuevas simultáneas (`429`); y si no llega audio en 30 s responde `503` con "Santa está un poco ronco ahora mismo".
+- **Música:** mientras Santa habla, la música de fondo baja al 20 % de su volumen y vuelve al terminar o al detener (evento `santa-voz` del navegador).
+- **Un solo reproductor:** si se pulsa otra carta, la anterior se detiene.
+- **Activación:** la voz funciona donde Gemini está activo; `SANTA_VOZ=apagada` la desactiva. Variables opcionales: `GEMINI_MODELO_VOZ`, `GEMINI_VOZ` y `VOZ_BUCKET` (por defecto `<proyecto>-voces-santa`).
+- **Medido en local (12 dic 2026):** carta de 938 caracteres → 76 s de audio (3.6 MB); primer audio en 1.6 s, generación completa en 24 s; segunda vez desde la caché en 0.8 s, con un archivo idéntico.
+
 ### API `/api/carta` (`src/app/api/carta/route.ts`)
 - `GET /api/carta?limite=10&despues=<cursor>` devuelve `{ cartas, total, siguiente }`: una página ordenada por fecha descendente (máximo 30 por página), el total de cartas y el cursor de la página siguiente (`null` si no hay más). Un cursor inválido devuelve la primera página. Si la base de datos falla responde `503` con un mensaje.
 - `POST /api/carta` valida, genera la respuesta (Gemini o plantilla, ver arriba), la guarda con su `origen` y devuelve `{ carta, guardada }`. Si el guardado falla, Santa responde igual (`guardada: false`) y el error queda en los logs.
+
+### API `/api/voz` (`src/app/api/voz/route.ts`)
+- `POST /api/voz` con `{ id }` devuelve la lectura en voz de esa carta como PCM (`application/octet-stream`). Errores: `400` (id inválido), `404` (carta inexistente), `409` (ya se está generando), `429` (demasiadas lecturas a la vez) y `503` (voz apagada, buzón o Gemini no disponibles), siempre con `{ error }` y un mensaje amable.
 
 ---
 
@@ -117,16 +134,19 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 ├── Dockerfile
 ├── SPEC.md
 ├── docs/
-│   └── voz-santa/                # Risa de Santa aprobada (5 JO) y muestra de la voz, para la mejora futura de lectura en voz alta
+│   └── voz-santa/                # Originales WAV de la risa aprobada (5 JO) y de la muestra de voz (no se despliegan)
 ├── next.config.ts
 ├── package.json
 ├── package-lock.json
 ├── public/
+│   └── voz/risa-santa.mp3        # Risa fija de Santa que suena antes de la lectura
 └── src/
     ├── app/
     │   ├── api/
-    │   │   └── carta/
-    │   │       └── route.ts          # Endpoints GET y POST /api/carta
+    │   │   ├── carta/
+    │   │   │   └── route.ts          # Endpoints GET y POST /api/carta
+    │   │   └── voz/
+    │   │       └── route.ts          # POST /api/voz: lectura en voz de una carta (streaming + caché)
     │   ├── globals.css               # Estilos globales: .airmail-border, chimenea, humo, nieve, estrellas y duendes
     │   ├── favicon.ico               # Ícono de la pestaña
     │   ├── layout.tsx                # Layout raíz, metadatos y fuentes
@@ -139,13 +159,15 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
     │   ├── FondoInvierno.tsx         # Cielo, estrellas, bosque de pinos y nieve cayendo
     │   ├── MusicaNavidena.tsx        # Jingle Bells sintetizada con Web Audio y botón para apagarla
     │   ├── SantaBuzon.tsx            # Santa que se asoma y saluda por el costado derecho del buzón
+    │   ├── VozDeSanta.tsx            # Botón "Escuchar a Santa": risa fija + lectura en streaming con Web Audio
     │   ├── SelloDeCera.tsx           # Sello de cera roja con la cara de Santa junto a la firma
     │   └── FormularioCarta.tsx       # Formulario en forma de chimenea con chips de sugerencias y validaciones
     └── lib/
         ├── gemini.ts                 # Cliente de Gemini (Vertex AI), instrucciones de Santa, reintentos y respaldo
         ├── respuesta.ts              # generarRespuesta(): Gemini primero, plantillas si falla
         ├── santa.ts                  # Tipos y plantillas de respaldo (generarRespuestaPlantilla)
-        └── store.ts                  # Almacenamiento: Firestore (persistente) o memoria (solo local)
+        ├── store.ts                  # Almacenamiento: Firestore (persistente) o memoria (solo local)
+        └── voz.ts                    # Gemini TTS (voz Charon), limpieza del texto y caché en Cloud Storage
 ```
 
 ---
@@ -216,6 +238,7 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
 - **URL:** https://correspondencia-santa-1056456053021.us-central1.run.app
 - **Firestore:** base `(default)` en `us-central1`, modo nativo, capa gratuita; colección `cartas` (producción) y `cartas-dev` (pruebas locales).
 - **Gemini:** Vertex AI habilitado y `roles/aiplatform.user` concedido a la cuenta de servicio de cómputo. Cada carta cuesta aproximadamente USD 0.001 (unas 1,000 cartas por dólar), cubierto por los créditos.
+- **Voz de Santa:** bucket `gdp-event-e52who-voces-santa` (`us-central1`, acceso uniforme), creado el 12 de diciembre de 2026; la cuenta de servicio de cómputo lo usa por su rol de editor. Cada carta cuesta ≈ USD 0.025–0.04 la primera vez que se escucha (≈ 25 tokens de audio por segundo a USD 20 por millón) y USD 0 las siguientes. Cada audio ocupa ≈ 2.5–4 MB; los primeros 5 GB en `us-central1` entran en la capa gratuita de Cloud Storage.
 - **Créditos:** cada día se vinculan los créditos nuevos a este mismo proyecto desde *Billing* (`gcloud billing projects link gdp-event-e52who --billing-account=...`), para conservar el servicio, la URL y las cartas.
 - **Alerta de presupuesto:** "Aviso Santa" (id `9b431d71-d022-4693-8c2e-e57e5bb18161`) en la cuenta de facturación `013E39-08FED1-BEF5F1`, de USD 5 con avisos por correo al 50 % y al 90 %. Usa `--credit-types-treatment=exclude-all-credits` para medir el gasto real; si no, los créditos lo dejan en 0 y nunca avisa. Solo avisa, no detiene el gasto ni avisa cuando vence el crédito. Al cambiar de cuenta de créditos hay que crearla de nuevo en la cuenta nueva (API `billingbudgets.googleapis.com` ya habilitada).
 
@@ -225,6 +248,7 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
 
 - **Gemini en Vertex AI en lugar de la API gratuita de AI Studio:** la API gratuita tiene cuotas muy bajas y se satura con frecuencia (429), dejando la app bloqueada. Vertex AI usa los créditos del proyecto, tiene más cuota y prioridad, y no necesita API keys. La capacidad garantizada (*Provisioned Throughput*) se descartó por su costo de miles de dólares al mes; en su lugar se combinan el endpoint global, un reintento, un modelo de respaldo y las plantillas.
 - **Plantillas como respaldo (`src/lib/santa.ts`):** las 5 plantillas originales (elfos, Rodolfo, trineo) se conservan en `generarRespuestaPlantilla()` para que Santa responda siempre, aunque Gemini falle.
+- **Voz en streaming con caché en lugar de generar todo de una vez:** esperar a que se genere un minuto de audio completo tomaría ≈ 25 s; con streaming Santa empieza a hablar en 1–2 s, la risa fija cubre esa espera, y la caché en Cloud Storage hace que cada carta se pague una sola vez. La ruta recibe solo el id para que no se pueda usar como servicio de voz gratis con textos arbitrarios.
 - **Persistencia con Firestore (`src/lib/store.ts`):** cada carta es un documento de la colección `cartas` (id = id de la carta). Se eligió Firestore por no tener servidor que administrar, su capa gratuita, la autenticación sin claves desde Cloud Run y por traer paginación con cursores y `count()`. Cloud SQL se descartó por su costo fijo y un archivo en Cloud Storage por los conflictos de escritura simultánea.
   - **Selección del almacén:** Firestore se usa en Cloud Run (detectado por `K_SERVICE`) o si se define `GOOGLE_CLOUD_PROJECT` o `CARTAS_ALMACEN=firestore`. Sin configuración, en local se usa memoria como último recurso (máx. 200 cartas, se pierden al reiniciar) y se avisa en la consola.
   - **Variables de entorno:** `GOOGLE_CLOUD_PROJECT` (proyecto, solo en local), `FIRESTORE_COLECCION` (por defecto `cartas`; en local se usa `cartas-dev` para no mezclar pruebas con cartas reales) y `CARTAS_ALMACEN` (`firestore` o `memoria`, opcional). En local van en `.env.local`, que está excluido de git y del despliegue.
@@ -243,29 +267,5 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
 ---
 
 ## 8. Pendientes
-
-- **Mejora futura: Santa lee su respuesta en voz alta (diseño aprobado el 12 de diciembre de 2026, sin implementar).**
-  - **Voz elegida tras varias muestras:**
-    - Gemini TTS en Vertex AI, modelo `gemini-3.1-flash-tts-preview`.
-    - Voz `Charon` en español de México (`languageCode: "es-MX"`), con `responseModalities: ["AUDIO"]`.
-    - Se descartaron `gemini-2.5-flash-tts` (risa débil) y las voces `Algenib` y `Orus`. Chirp 3 HD se descartó porque suena a locutor y no acepta indicaciones de actuación.
-  - **Instrucción de actuación aprobada** (va antes del texto): *"Interpreta a Santa Claus leyendo en voz alta su carta de respuesta a un niño. Eres un hombre mayor, corpulento y bonachón, con una voz MUY profunda, grave y resonante, de bajo, que retumba en el pecho; cálida y amable. Habla a un ritmo natural y animado, ni lento ni apresurado, con una sonrisa enorme que se nota en la voz. Lee en español de México. Este es el texto:"*
-  - **Risa fija:** el modelo no respeta un número exacto de "JO" (dijo 3, 4 o 6 según el intento). Por eso la risa aprobada, con 5 JO de ritmo parejo y el último alargado, es un clip fijo: `docs/voz-santa/risa-santa-5jo.wav` (3.1 s; PCM de 16 bits, 24 kHz, mono). Se reproduce al instante y antes de la lectura, y al texto se le quita el "¡Jo, jo, jo!" inicial que escriba Gemini, para que la risa no se repita. La muestra completa aprobada (risa más lectura) está en `docs/voz-santa/muestra-aprobada.wav`. La carpeta `docs/` no se sube a Cloud Run (`.gcloudignore` / `.dockerignore`); para usar la risa en la app, copiarla a `public/`, idealmente convertida a MP3 o AAC.
-  - **Funcionamiento previsto:**
-    1. Botón **"🔊 Escuchar a Santa"** en la postal y en cada carta reciente.
-    2. Ruta `POST /api/voz` que recibe solo el `id` de una carta existente en Firestore, para que nadie pueda generar voz con textos arbitrarios.
-    3. Lectura con `generateContentStream`, enviada al navegador mientras se genera (PCM reproducido con Web Audio). Así se evita esperar unos 25 s, que es lo que tarda en generarse un minuto de audio completo.
-    4. El audio completo se guarda en Cloud Storage: la siguiente vez suena desde el archivo, al instante y sin costo.
-    5. La música de fondo baja de volumen mientras Santa habla.
-    6. Si la voz falla, el botón muestra un aviso amable.
-  - **Costo medido:**
-    - Unos 25 tokens de audio por segundo, a USD 20 por millón con `gemini-3.1-flash-tts-preview`: ≈ USD 0.025–0.03 la primera vez que se escucha cada carta (≈ 1 minuto) y USD 0 las siguientes.
-    - El modelo `gemini-2.5-flash-tts` cuesta la mitad, pero su risa no convenció.
-    - Las muestras de prueba costaron ≈ USD 0.21 en total.
-  - **Preparación** (una sola vez; la cuenta de servicio ya tiene permiso por el rol de editor):
-    ```bash
-    gcloud storage buckets create gs://gdp-event-e52who-voces-santa --project gdp-event-e52who --location us-central1 --uniform-bucket-level-access
-    ```
-  - **Tiempo estimado:** unos 40 minutos.
 
 - **Pruebas automatizadas:** agregar pruebas unitarias/integración para `generarRespuesta` (incluidos los respaldos de Gemini), las validaciones de `/api/carta` y los componentes de UI.

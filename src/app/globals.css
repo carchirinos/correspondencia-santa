@@ -482,3 +482,25 @@
     animation: none;
   }
 }
+
+/* Ícono del botón "Escuchar a Santa" mientras suena la voz */
+.voz-santa-activa {
+  display: inline-block;
+  animation: voz-santa-pulso 0.9s ease-in-out infinite;
+}
+
+@keyframes voz-santa-pulso {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voz-santa-activa {
+    animation: none;
+  }
+}

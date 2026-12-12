@@ -65,7 +65,7 @@ export function geminiActivo(): boolean {
   return Boolean(process.env.K_SERVICE || process.env.GOOGLE_CLOUD_PROJECT);
 }
 
-async function proyectoDeGoogleCloud(): Promise<string | null> {
+export async function proyectoDeGoogleCloud(): Promise<string | null> {
   if (process.env.GOOGLE_CLOUD_PROJECT) return process.env.GOOGLE_CLOUD_PROJECT;
   // En Cloud Run el ID del proyecto se lee del servidor de metadatos
   try {
@@ -80,7 +80,7 @@ async function proyectoDeGoogleCloud(): Promise<string | null> {
   return null;
 }
 
-function cliente(): Promise<GoogleGenAI | null> {
+export function clienteGemini(): Promise<GoogleGenAI | null> {
   if (!globalGemini.__correspondenciaSantaGemini) {
     globalGemini.__correspondenciaSantaGemini = proyectoDeGoogleCloud().then((proyecto) => {
       if (!proyecto) {
@@ -150,7 +150,7 @@ function limpiarRespuesta(texto: string): string | null {
  */
 export async function responderConGemini({ nombre, ciudad, carta }: CartaInput): Promise<RespuestaIA | null> {
   if (!geminiActivo()) return null;
-  const ia = await cliente();
+  const ia = await clienteGemini();
   if (!ia) return null;
 
   const limite = Date.now() + PLAZO_TOTAL_MS;
