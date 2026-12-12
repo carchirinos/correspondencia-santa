@@ -131,6 +131,9 @@ export function BuzonNavideno({
                     <p className="tinta font-pluma text-lg leading-tight text-[#4A3222] sm:text-xl">
                       Destino: {postalActual.ciudad}
                     </p>
+                    <div className="mt-2">
+                      <VozDeSanta id={postalActual.id} />
+                    </div>
                   </div>
 
                   <div className="flex rotate-3 flex-col items-center justify-center rounded-md border-2 border-dashed border-[#9B1C2E]/70 bg-[#F7E6C4] px-2.5 py-1.5 text-center shadow-[0_1px_3px_rgba(90,55,20,0.35)]">
@@ -150,7 +153,6 @@ export function BuzonNavideno({
 
                 <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#B8925A]/40 pt-2.5 text-xs text-[#5A4130]">
                   <span>Recibida: {formatearFecha(postalActual.fecha)}</span>
-                  <VozDeSanta id={postalActual.id} />
                   <span className="font-semibold text-[#184E3A]">
                     ★ Taller de Santa Claus
                   </span>

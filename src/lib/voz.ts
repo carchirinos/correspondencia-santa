@@ -35,7 +35,7 @@ export function vozActiva(): boolean {
  */
 export function textoParaVoz(respuesta: string): string {
   return respuesta
-    .replace(/^[\s¡!]*(?:jo(?![a-záéíóúñü])[\s,.!¡…]*)+/i, "")
+    .replace(/^\s*(?:¡?\s*jo(?![a-záéíóúñü])[\s,.!…]*)+/i, "")
     .replace(/\n{2,}/g, "\n")
     .trim();
 }
@@ -107,21 +107,75 @@ export async function guardarVozEnCache(
 
 // ---------- Generación ----------
 
+const MAX_INTENTOS_POR_PARTE = 3;
+const MIN_CARACTERES_POR_PARTE = 40;
+const MAX_CARACTERES_SALUDO = 80;
+
 /**
- * Genera la lectura en streaming: entrega trozos de PCM conforme Gemini los produce.
- * Lanza un error si Gemini no está disponible o falla.
+ * Divide la carta en partes que se leen por separado: el saludo, cada párrafo
+ * y la despedida con la firma. Las líneas cortas (salvo el saludo) se unen a
+ * la siguiente, para no pedir audios de dos o tres palabras.
  */
-export async function* generarVoz(
-  texto: string,
-  cancelar?: AbortSignal,
-): AsyncGenerator<Buffer> {
+export function dividirEnPartes(texto: string): string[] {
+  const lineas = texto
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const partes: string[] = [];
+  let pendiente = "";
+  lineas.forEach((linea, i) => {
+    pendiente = pendiente ? `${pendiente}\n${linea}` : linea;
+    if (i === 0 || pendiente.length >= MIN_CARACTERES_POR_PARTE) {
+      partes.push(pendiente);
+      pendiente = "";
+    }
+  });
+  if (pendiente) {
+    if (partes.length > 1) partes[partes.length - 1] += `\n${pendiente}`;
+    else partes.push(pendiente);
+  }
+
+  // El saludo solo dura 1–2 s: termina de sonar antes de que esté listo el
+  // primer párrafo. Se le une la primera oración del párrafo (unos 8 s de
+  // audio que se generan en 2–3 s), y así los siguientes llegan a tiempo.
+  if (partes.length > 1 && partes[0].length < MAX_CARACTERES_SALUDO) {
+    const oracion = partes[1].match(/^[\s\S]{40,}?[.!?…]+["»”]?(?=\s)/)?.[0];
+    if (
+      oracion &&
+      partes[1].length - oracion.length >= MIN_CARACTERES_POR_PARTE
+    ) {
+      partes[0] = `${partes[0]}\n${oracion}`;
+      partes[1] = partes[1].slice(oracion.length).trim();
+    }
+  }
+  return partes;
+}
+
+/**
+ * Gemini TTS a veces termina antes de tiempo y corta la última frase. Un audio
+ * completo acaba en silencio; uno cortado acaba con voz. Se revisa el volumen
+ * de los últimos 0.3 s en ventanas de 50 ms: si ninguna es casi silencio, está cortado.
+ */
+export function terminaEnSilencio(pcm: Buffer): boolean {
+  const muestrasPorVentana = 1_200; // 50 ms a 24 kHz
+  const total = Math.floor(pcm.length / 2);
+  for (let v = 0; v < 6; v++) {
+    const fin = total - v * muestrasPorVentana;
+    const inicio = fin - muestrasPorVentana;
+    if (inicio < 0) break;
+    let suma = 0;
+    for (let i = inicio; i < fin; i++) {
+      const m = pcm.readInt16LE(i * 2);
+      suma += m * m;
+    }
+    if (Math.sqrt(suma / muestrasPorVentana) < 300) return true;
+  }
+  return false;
+}
+
+async function leerParte(texto: string, senal: AbortSignal): Promise<Buffer> {
   const ia = await clienteGemini();
   if (!ia) throw new Error("Gemini no está disponible");
-
-  const senales = [
-    AbortSignal.timeout(PLAZO_GENERACION_MS),
-    ...(cancelar ? [cancelar] : []),
-  ];
   const flujo = await ia.models.generateContentStream({
     model: MODELO_VOZ,
     contents: `${INSTRUCCION_ACTUACION}\n\n${texto}`,
@@ -131,14 +185,72 @@ export async function* generarVoz(
         languageCode: "es-MX",
         voiceConfig: { prebuiltVoiceConfig: { voiceName: NOMBRE_VOZ } },
       },
-      abortSignal: AbortSignal.any(senales),
+      abortSignal: senal,
     },
   });
-
+  const trozos: Buffer[] = [];
   for await (const trozo of flujo) {
     for (const parte of trozo.candidates?.[0]?.content?.parts ?? []) {
       const datos = parte.inlineData?.data;
-      if (datos) yield Buffer.from(datos, "base64");
+      if (datos) trozos.push(Buffer.from(datos, "base64"));
     }
+  }
+  return Buffer.concat(trozos);
+}
+
+/** Una parte revisada: se repite si sale cortada o falla; si todas salen cortadas, la más larga. */
+async function parteRevisada(
+  parte: string,
+  senal: AbortSignal,
+): Promise<Buffer> {
+  let mejor: Buffer | null = null;
+  let ultimoError: unknown = null;
+  for (let intento = 1; intento <= MAX_INTENTOS_POR_PARTE; intento++) {
+    try {
+      const audio = await leerParte(parte, senal);
+      if (!mejor || audio.length > mejor.length) mejor = audio;
+      if (audio.length && terminaEnSilencio(audio)) return audio;
+      console.warn(
+        `[voz] Parte cortada (intento ${intento}): "${parte.slice(0, 40)}…"`,
+      );
+    } catch (error) {
+      if (senal.aborted) throw error;
+      ultimoError = error;
+      console.warn(
+        `[voz] Falló una parte (intento ${intento}): ${error instanceof Error ? error.message.slice(0, 200) : error}`,
+      );
+    }
+  }
+  if (!mejor?.length)
+    throw ultimoError ?? new Error("Gemini no devolvió audio");
+  return mejor;
+}
+
+/**
+ * Genera la lectura parte por parte (saludo, párrafos, despedida) y entrega
+ * cada parte ya revisada, en orden. La parte siguiente se genera al mismo
+ * tiempo que la actual (máximo 2 a la vez) para que no haya pausas entre
+ * párrafos. Lanza un error si una parte no se pudo generar.
+ */
+export async function* generarVoz(
+  texto: string,
+  cancelar?: AbortSignal,
+): AsyncGenerator<Buffer> {
+  const senal = AbortSignal.any([
+    AbortSignal.timeout(PLAZO_GENERACION_MS),
+    ...(cancelar ? [cancelar] : []),
+  ]);
+  const partes = dividirEnPartes(texto);
+  const audios: Promise<Buffer>[] = [];
+  const lanzar = (k: number) => {
+    if (k >= partes.length || k in audios) return;
+    audios[k] = parteRevisada(partes[k], senal);
+    audios[k].catch(() => {}); // el error se maneja al esperarla
+  };
+
+  for (let k = 0; k < partes.length; k++) {
+    lanzar(k);
+    lanzar(k + 1);
+    yield await audios[k];
   }
 }
