@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { BuzonNavideno, type PestanaBuzon } from "@/components/BuzonNavideno";
 import { FondoInvierno } from "@/components/FondoInvierno";
 import { FormularioCarta } from "@/components/FormularioCarta";
+import { GuirnaldaNavidena } from "@/components/GuirnaldaNavidena";
 import { MusicaNavidena } from "@/components/MusicaNavidena";
 import { SantaBuzon } from "@/components/SantaBuzon";
 import type { CartaRecord } from "@/lib/santa";
@@ -223,6 +224,8 @@ export default function HomePage() {
             onCargarMas={cargarMasCartas}
             onSeleccionarCarta={manejarSeleccionCarta}
           />
+          {/* Guirnalda con nochebuenas y luces sobre el borde superior del buzón */}
+          <GuirnaldaNavidena />
           </div>
           </div>
         </div>

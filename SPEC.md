@@ -33,8 +33,8 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 
 ### Música navideña (`src/components/MusicaNavidena.tsx`)
 - "Jingle Bells" (dominio público) sintetizada con la Web Audio API, sin archivos de audio: melodía con tono de campanita, bajo suave y cascabeles, en bucle y a volumen bajo (pico aproximado de -20 dBFS).
-- Como los navegadores no permiten sonido sin interacción, empieza con el primer clic o tecla en la página, salvo que el usuario la haya apagado antes.
-- Botón **"Música: sí / no"** en el encabezado para apagarla o encenderla (la campanita se balancea mientras suena, `.nota-musical`); la preferencia se guarda en `localStorage` (`musica-navidena`). Se pausa cuando la pestaña no está visible.
+- **Siempre carga encendida** ("Música: sí"), aunque en una visita anterior se haya apagado; la preferencia no se guarda. Intenta sonar al cargar. Si el navegador bloquea el audio sin interacción, el contexto de audio queda suspendido y la música empieza con el primer clic o tecla en la página. Si ese primer clic es sobre el botón, la hace sonar en vez de apagarla.
+- Botón **"Música: sí / no"** en el encabezado para apagarla o encenderla (la campanita se balancea mientras suena, `.nota-musical`). Se pausa cuando la pestaña no está visible.
 
 ### Fondo de invierno (`src/components/FondoInvierno.tsx`)
 - Cielo nocturno con estrellas que titilan, bosque de pinos lejano en tres capas con bruma y suelo nevado.
@@ -46,11 +46,19 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 - La pestaña muestra solo la respuesta de Santa (la postal), tanto al enviar una carta como al abrir una desde "Cartas recientes" con **"Ver postal"**.
 - Al recibir la respuesta de `POST /api/carta`, despliega una postal navideña con borde tipo correo aéreo (`.airmail-border`), sello oficial del Polo Norte, nombre y ciudad del destinatario, fecha de recepción y el mensaje firmado por Santa Claus.
 
+### Guirnalda navideña del buzón (`src/components/GuirnaldaNavidena.tsx`)
+- Sobre el borde superior del buzón, haciendo pareja con la nieve de la chimenea. Sobresale 8 px por cada lado y queda a la misma altura que la nieve, sin tocar el encabezado.
+- **Rama de pino:** una banda verde con 150 agujas en abanico, en tonos verdes. Se estira a lo ancho (`preserveAspectRatio="none"`).
+- **Flores de nochebuena:** 5 flores (3 grandes de 44–46 px y 2 pequeñas de 28 px), con brácteas rojas en dos capas, hojas verdes y florecitas amarillas al centro. Tienen tamaño fijo y no se deforman.
+- **Luces:** 12 foquitos (rojo, dorado, verde y azul) cuelgan de un cable en 4 ondas. Su posición sigue la curva del cable (`y(t) = 12 + 68·t·(1−t)`). Cada foco tiene casquillo y brillo de su color (`.luz-navidena` / `.luz-navidena-foco` en `globals.css`, con la variable `--luz`).
+- **Parpadeo:** las luces se encienden y apagan en 3 grupos alternos (ciclo de 1.65 s con desfase de 0.55 s). Apagadas quedan tenues, como un foco real. Con `prefers-reduced-motion` quedan encendidas fijas.
+- Todo es determinista (sin azar), así que no hay diferencias de hidratación. El buzón reserva espacio arriba (`pt-9` / `sm:pt-10`) para que la guirnalda no tape el título.
+
 ### Elfo mensajero mientras Santa responde (`src/components/ElfoMensajero.tsx`)
 - Mientras se envía la carta y Gemini escribe la respuesta (unos 3 s), el buzón muestra un elfo de perfil corriendo hacia la derecha, con un sobre sellado en la mano.
 - Mensaje: "Un elfo corre a llevarle tu carta a Santa..." y "En unos segundos Santa la leerá y te escribirá su respuesta con su pluma."
 - SVG original animado solo con CSS (clases `.elfo-*` en `globals.css`, con `transform-box: view-box` y orígenes en coordenadas del dibujo). Se animan:
-  - las piernas, que se alternan rápido (zancada de ±38° cada 0.36 s);
+  - las piernas, que se alternan rápido (zancada de ±38° cada 0.22 s, para que se vea que va rápido; el rebote dura 0.11 s y el suelo se desliza en 0.28 s);
   - el brazo libre, que se balancea, y el brazo con la carta, que oscila poco;
   - el cuerpo, que rebota, con una sombra que se encoge;
   - la punta del gorro, que ondea;
@@ -123,6 +131,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
     │   └── page.tsx                  # Interfaz principal: encabezado, paneles, paginación y total de cartas
     ├── components/
     │   ├── BuzonNavideno.tsx         # Buzón con pestañas "Postal de Santa" y "Cartas recientes"
+    │   ├── GuirnaldaNavidena.tsx     # Guirnalda de pino con nochebuenas y luces que parpadean sobre el buzón
     │   ├── ElfoMensajero.tsx         # Elfo de perfil que corre con la carta mientras Santa responde
     │   ├── DuendesChimenea.tsx       # Duendes animados que se asoman por los costados de la chimenea
     │   ├── FondoInvierno.tsx         # Cielo, estrellas, bosque de pinos y nieve cayendo

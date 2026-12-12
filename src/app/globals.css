@@ -300,59 +300,59 @@
 }
 
 .elfo-cuerpo {
-  animation: elfo-rebote 0.18s ease-in-out infinite alternate;
+  animation: elfo-rebote 0.11s ease-in-out infinite alternate;
 }
 
 .elfo-pierna-atras {
   transform-origin: 76.5px 81px;
-  animation: elfo-zancada 0.36s ease-in-out infinite alternate;
+  animation: elfo-zancada 0.22s ease-in-out infinite alternate;
 }
 
 .elfo-pierna-frente {
   transform-origin: 82.5px 81px;
-  animation: elfo-zancada 0.36s ease-in-out infinite alternate-reverse;
+  animation: elfo-zancada 0.22s ease-in-out infinite alternate-reverse;
 }
 
 .elfo-brazo-atras {
   transform-origin: 74px 59px;
-  animation: elfo-braceo 0.36s ease-in-out infinite alternate-reverse;
+  animation: elfo-braceo 0.22s ease-in-out infinite alternate-reverse;
 }
 
 .elfo-brazo-carta {
   transform-origin: 84px 60px;
-  animation: elfo-carta 0.36s ease-in-out infinite alternate;
+  animation: elfo-carta 0.22s ease-in-out infinite alternate;
 }
 
 .elfo-gorro {
   transform-origin: 80px 30px;
-  animation: elfo-gorro 0.36s ease-in-out infinite alternate;
+  animation: elfo-gorro 0.22s ease-in-out infinite alternate;
 }
 
 .elfo-sombra {
   transform-origin: 80px 109px;
-  animation: elfo-sombra 0.18s ease-in-out infinite alternate;
+  animation: elfo-sombra 0.11s ease-in-out infinite alternate;
 }
 
 .elfo-suelo {
-  animation: elfo-suelo 0.5s linear infinite;
+  animation: elfo-suelo 0.28s linear infinite;
 }
 
 .elfo-viento {
-  animation: elfo-viento 0.6s ease-out infinite;
+  animation: elfo-viento 0.4s ease-out infinite;
 }
 
 .elfo-polvo {
   opacity: 0;
   transform-origin: 52px 102px;
-  animation: elfo-polvo 0.72s ease-out infinite;
+  animation: elfo-polvo 0.44s ease-out infinite;
 }
 
 .elfo-polvo-2 {
-  animation-delay: 0.24s;
+  animation-delay: 0.15s;
 }
 
 .elfo-polvo-3 {
-  animation-delay: 0.48s;
+  animation-delay: 0.3s;
 }
 
 @keyframes elfo-rebote {
@@ -450,6 +450,35 @@
   .elfo-sombra,
   .elfo-suelo,
   .elfo-viento {
+    animation: none;
+  }
+}
+
+/* ---------- Foquitos de la guirnalda del buzón (GuirnaldaNavidena.tsx) ---------- */
+.luz-navidena-foco {
+  background: radial-gradient(circle at 40% 30%, #ffffff 0 18%, var(--luz) 45%);
+  box-shadow: 0 0 6px 2px var(--luz), 0 0 14px 4px color-mix(in srgb, var(--luz) 45%, transparent);
+  transition: opacity 0.2s;
+}
+
+.luz-navidena {
+  animation: luz-parpadea 1.65s steps(1, end) infinite;
+}
+
+@keyframes luz-parpadea {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    opacity: 0.35;
+  }
+}
+
+/* Apagada: sin brillo alrededor (se aplica con la opacidad baja de la animación) */
+@media (prefers-reduced-motion: reduce) {
+  .luz-navidena {
     animation: none;
   }
 }

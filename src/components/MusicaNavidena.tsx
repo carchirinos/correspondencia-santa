@@ -6,9 +6,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // sintetizada con Web Audio API, sin archivos de audio.
 // Los navegadores no permiten sonar sin interacción del usuario, así que la
 // música empieza con el primer clic o tecla en la página (si no se apagó antes)
-// y el botón la apaga o la enciende. La preferencia se guarda en localStorage.
+// y el botón la apaga o la enciende. Siempre carga encendida.
 
-const CLAVE_PREFERENCIA = "musica-navidena";
 const VOLUMEN = 0.07; // volumen general bajo
 const PULSO = 60 / 150; // segundos por negra (150 bpm)
 
@@ -133,7 +132,9 @@ interface Reproductor {
 }
 
 export function MusicaNavidena() {
-  const [sonando, setSonando] = useState(false);
+  // Siempre carga encendida; si el navegador bloquea el audio hasta la primera
+  // interacción, el contexto queda suspendido y arranca con el primer clic o tecla.
+  const [sonando, setSonando] = useState(true);
   const reproductor = useRef<Reproductor | null>(null);
   const botonRef = useRef<HTMLButtonElement>(null);
 
@@ -190,16 +191,17 @@ export function MusicaNavidena() {
     setSonando(true);
   }, []);
 
-  // Arranque con la primera interacción (si el usuario no la apagó antes)
+  // Arranca al cargar; si el navegador lo deja suspendido, se reanuda con la primera interacción
   useEffect(() => {
-    if (localStorage.getItem(CLAVE_PREFERENCIA) === "off") return;
+    iniciar();
 
     const eventos = ["pointerdown", "keydown"] as const;
     const alInteractuar = (e: Event) => {
       // El clic en el propio botón lo maneja el botón
       if (botonRef.current?.contains(e.target as Node)) return;
       quitar();
-      iniciar();
+      const r = reproductor.current;
+      if (r && r.ctx.state === "suspended" && !document.hidden) void r.ctx.resume();
     };
     const quitar = () =>
       eventos.forEach((n) => document.removeEventListener(n, alInteractuar, true));
@@ -228,13 +230,14 @@ export function MusicaNavidena() {
   }, []);
 
   function alternar() {
-    if (sonando) {
-      detener();
-      localStorage.setItem(CLAVE_PREFERENCIA, "off");
-    } else {
-      iniciar();
-      localStorage.setItem(CLAVE_PREFERENCIA, "on");
+    const r = reproductor.current;
+    // Si aún no ha sonado (bloqueada por el navegador), el primer clic la hace sonar
+    if (r && r.ctx.state === "suspended") {
+      void r.ctx.resume();
+      return;
     }
+    if (sonando) detener();
+    else iniciar();
   }
 
   return (
