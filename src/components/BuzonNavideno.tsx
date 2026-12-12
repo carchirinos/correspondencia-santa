@@ -182,7 +182,9 @@ export function BuzonNavideno({
           <p className="font-serif text-lg font-bold text-[#8B1626]">
             El buzón está atascado por la nieve
           </p>
-          <p className="mt-1.5 text-xs text-[#5C4A42] sm:text-sm">{errorRecientes}</p>
+          <p className="mt-1.5 text-xs text-[#5C4A42] sm:text-sm">
+            {errorRecientes}
+          </p>
         </div>
       ) : cartasRecientes.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center rounded-2xl papel-antiguo-claro border-2 border-dashed border-[#B8925A]/70 px-6 py-10 text-center shadow-[0_4px_10px_rgba(50,28,10,0.4)]">
@@ -211,7 +213,8 @@ export function BuzonNavideno({
                       {item.nombre}
                     </p>
                     <p className="mt-0.5 text-xs text-[#6B4E36]">
-                      <span aria-hidden="true">📍</span> {item.ciudad} · {formatearFecha(item.fecha)}
+                      <span aria-hidden="true">📍</span> {item.ciudad} ·{" "}
+                      {formatearFecha(item.fecha)}
                     </p>
                   </div>
                   <button
@@ -238,9 +241,9 @@ export function BuzonNavideno({
                   <p className="text-[11px] font-bold uppercase tracking-widest text-[#9B1C2E]">
                     Respuesta de Santa
                   </p>
-                  <p className="tinta mt-0.5 whitespace-pre-line font-pluma text-[19px] leading-snug">
-                    {item.respuesta}
-                  </p>
+                  <div className="mt-0.5">
+                    <CuerpoConFirma respuesta={item.respuesta} compacta />
+                  </div>
                 </section>
               </article>
             </li>
@@ -252,21 +255,49 @@ export function BuzonNavideno({
 }
 
 // Separa la última línea ("Santa Claus") para poner el sello de cera a su derecha
-function CuerpoConFirma({ respuesta }: { respuesta: string }) {
+// "compacta" es la versión para la lista de cartas recientes: letra y sello más pequeños
+function CuerpoConFirma({
+  respuesta,
+  compacta = false,
+}: {
+  respuesta: string;
+  compacta?: boolean;
+}) {
   const lineas = respuesta.trimEnd().split("\n");
   const ultima = lineas[lineas.length - 1]?.trim() ?? "";
-  const tieneFirma = lineas.length > 1 && /santa/i.test(ultima) && ultima.length <= 40;
+  const tieneFirma =
+    lineas.length > 1 && /santa/i.test(ultima) && ultima.length <= 40;
   const cuerpo = tieneFirma ? lineas.slice(0, -1).join("\n") : respuesta;
 
   return (
-    <div className="tinta font-pluma text-[21px] leading-[1.45] sm:text-[22px]">
+    <div
+      className={
+        compacta
+          ? "tinta font-pluma text-[19px] leading-snug"
+          : "tinta font-pluma text-[21px] leading-[1.45] sm:text-[22px]"
+      }
+    >
       <div className="whitespace-pre-line">{cuerpo}</div>
       <div className="mt-1 flex items-center justify-between gap-4">
         {tieneFirma && (
-          <span className="text-[30px] leading-none sm:text-[32px]">{ultima}</span>
+          <span
+            className={
+              compacta
+                ? "text-[25px] leading-none"
+                : "text-[30px] leading-none sm:text-[32px]"
+            }
+          >
+            {ultima}
+          </span>
         )}
         {/* Alineado a la derecha, sobre "Taller de Santa Claus" del pie */}
-        <SelloDeCera className="mr-6 h-[78px] w-[78px] shrink-0 -rotate-6 sm:mr-8" />
+        <SelloDeCera
+          className={
+            compacta
+              ? "mr-2 h-[56px] w-[56px] shrink-0 -rotate-6"
+              : "mr-6 h-[78px] w-[78px] shrink-0 -rotate-6 sm:mr-8"
+          }
+        />
       </div>
     </div>
   );
@@ -298,7 +329,7 @@ function ListaCartas({
       (entradas) => {
         if (entradas.some((e) => e.isIntersecting)) onCargarMas();
       },
-      { root: contenedorRef.current, rootMargin: "0px 0px 160px 0px" }
+      { root: contenedorRef.current, rootMargin: "0px 0px 160px 0px" },
     );
     observador.observe(sensor);
     return () => observador.disconnect();
@@ -321,25 +352,32 @@ function ListaCartas({
         </p>
       </div>
 
-      <div ref={contenedorRef} className="min-h-0 flex-1 overflow-y-auto px-2.5 pb-1 pt-2.5">
+      <div
+        ref={contenedorRef}
+        className="min-h-0 flex-1 overflow-y-auto px-2.5 pb-1 pt-2.5"
+      >
         <ul className="space-y-2.5">
           {children}
-          <li ref={sensorRef} aria-live="polite" className="py-2 text-center text-xs font-semibold text-[#F2DFCE]">
-            {cargandoMas
-              ? "Los elfos traen más cartas…"
-              : errorRecientes
-                ? (
-                  <button
-                    type="button"
-                    onClick={onCargarMas}
-                    className="rounded-full bg-[#F3E4BF] px-3 py-1 text-[#8B1626] shadow-sm hover:bg-white"
-                  >
-                    No pudimos traer más cartas. Reintentar
-                  </button>
-                )
-                : hayMasCartas
-                  ? "Baja para ver más cartas"
-                  : "No hay más cartas en el buzón ✦"}
+          <li
+            ref={sensorRef}
+            aria-live="polite"
+            className="py-2 text-center text-xs font-semibold text-[#F2DFCE]"
+          >
+            {cargandoMas ? (
+              "Los elfos traen más cartas…"
+            ) : errorRecientes ? (
+              <button
+                type="button"
+                onClick={onCargarMas}
+                className="rounded-full bg-[#F3E4BF] px-3 py-1 text-[#8B1626] shadow-sm hover:bg-white"
+              >
+                No pudimos traer más cartas. Reintentar
+              </button>
+            ) : hayMasCartas ? (
+              "Baja para ver más cartas"
+            ) : (
+              "No hay más cartas en el buzón ✦"
+            )}
           </li>
         </ul>
       </div>
