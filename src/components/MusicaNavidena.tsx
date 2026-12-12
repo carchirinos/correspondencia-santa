@@ -131,6 +131,15 @@ interface Reproductor {
   temporizador: ReturnType<typeof setInterval>;
 }
 
+// Todos los contextos de audio creados por la página: al apagar se cierran todos,
+// por si alguno quedó huérfano (recarga en caliente, doble montaje en desarrollo…)
+const contextosAbiertos = new Set<AudioContext>();
+
+function cerrarContexto(ctx: AudioContext) {
+  contextosAbiertos.delete(ctx);
+  if (ctx.state !== "closed") void ctx.close();
+}
+
 export function MusicaNavidena() {
   // Siempre carga encendida; si el navegador bloquea el audio hasta la primera
   // interacción, el contexto queda suspendido y arranca con el primer clic o tecla.
@@ -140,20 +149,31 @@ export function MusicaNavidena() {
 
   const detener = useCallback(() => {
     const r = reproductor.current;
-    if (!r) return;
     reproductor.current = null;
-    clearInterval(r.temporizador);
-    const ahora = r.ctx.currentTime;
-    r.maestro.gain.cancelScheduledValues(ahora);
-    r.maestro.gain.setValueAtTime(r.maestro.gain.value, ahora);
-    r.maestro.gain.linearRampToValueAtTime(0, ahora + 0.4);
-    setTimeout(() => void r.ctx.close(), 500);
     setSonando(false);
+    if (r) {
+      clearInterval(r.temporizador);
+      if (r.ctx.state === "running") {
+        // Baja el volumen suavemente y luego cierra
+        const ahora = r.ctx.currentTime;
+        r.maestro.gain.cancelScheduledValues(ahora);
+        r.maestro.gain.setValueAtTime(r.maestro.gain.value, ahora);
+        r.maestro.gain.linearRampToValueAtTime(0, ahora + 0.3);
+        setTimeout(() => cerrarContexto(r.ctx), 350);
+      } else {
+        cerrarContexto(r.ctx);
+      }
+    }
+    // Cualquier otro contexto que haya quedado sonando se cierra de inmediato
+    contextosAbiertos.forEach((ctx) => {
+      if (ctx !== r?.ctx) cerrarContexto(ctx);
+    });
   }, []);
 
   const iniciar = useCallback(() => {
     if (reproductor.current) return;
     const ctx = new AudioContext();
+    contextosAbiertos.add(ctx);
     const maestro = ctx.createGain();
     maestro.gain.setValueAtTime(0, ctx.currentTime);
     maestro.gain.linearRampToValueAtTime(VOLUMEN, ctx.currentTime + 1.5);
@@ -223,19 +243,14 @@ export function MusicaNavidena() {
       const r = reproductor.current;
       if (r) {
         clearInterval(r.temporizador);
-        void r.ctx.close();
+        cerrarContexto(r.ctx);
         reproductor.current = null;
       }
     };
   }, []);
 
+  // El botón siempre hace lo que dice su etiqueta: "sí" → apagar, "no" → encender
   function alternar() {
-    const r = reproductor.current;
-    // Si aún no ha sonado (bloqueada por el navegador), el primer clic la hace sonar
-    if (r && r.ctx.state === "suspended") {
-      void r.ctx.resume();
-      return;
-    }
     if (sonando) detener();
     else iniciar();
   }
