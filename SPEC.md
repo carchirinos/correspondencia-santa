@@ -14,6 +14,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 - **UI & Lenguaje:** React `19.3.1`, TypeScript `^5`
 - **Estilos:** Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`) y tipografías `Fraunces` + `Plus_Jakarta_Sans` + `Parisienne` (manuscrita, clase `font-pluma`) vía `next/font/google`
 - **Linting:** ESLint (`eslint-config-next`)
+- **Pruebas:** Vitest `5` + React Testing Library + jsdom `27` (jsdom 31 pide Node ≥ 24.15 y el equipo tiene Node 24.11); `@types/node@24` porque Vitest 5 lo pide. Configuración en `vitest.config.mts`
 - **Base de datos:** Google Cloud Firestore (modo nativo, base `(default)` en `us-central1`) con el SDK oficial `@google-cloud/firestore`, autenticado por ADC sin claves
 - **IA:** Gemini en Vertex AI (de pago, con los créditos del proyecto) mediante el SDK `@google/genai`, endpoint `global`, autenticado por ADC sin API keys; modelo principal `gemini-3.8-flash` y de respaldo `gemini-3.5-flash-lite`; voz de Santa con Gemini TTS (`gemini-3.1-flash-tts-preview`, voz `Charon`)
 - **Almacenamiento de audio:** Google Cloud Storage (`@google-cloud/storage`), bucket `gdp-event-e52who-voces-santa` en `us-central1`, como caché de las lecturas en voz
@@ -140,6 +141,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 ├── next.config.ts
 ├── package.json
 ├── package-lock.json
+├── vitest.config.mts             # Configuración de las pruebas (sin nube: memoria y plantillas)
 ├── public/
 │   └── voz/risa-santa.mp3        # Risa fija de Santa que suena antes de la lectura
 └── src/
@@ -193,7 +195,13 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
    ```
    Abrir [http://localhost:3000](http://localhost:3000) en el navegador.
 
-4. (Opcional) Verificar linting, compilación y servidor `standalone` de producción:
+4. Correr las pruebas automatizadas (no tocan Google Cloud ni cuestan nada):
+   ```bash
+   npm test            # una vez
+   npm run test:watch  # se repiten al guardar cambios
+   ```
+
+5. (Opcional) Verificar linting, compilación y servidor `standalone` de producción:
    ```bash
    npm run lint
    npm run build
@@ -270,6 +278,29 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
 
 ---
 
-## 8. Pendientes
+## 8. Pruebas automatizadas (`npm test`)
 
-- **Pruebas automatizadas:** agregar pruebas unitarias/integración para `generarRespuesta` (incluidos los respaldos de Gemini), las validaciones de `/api/carta` y los componentes de UI.
+56 pruebas en 10 archivos `*.test.ts(x)` junto al código que prueban. Corren en unos 2.5 s.
+
+- **Sin nube y sin costo:** `vitest.config.mts` fija `CARTAS_ALMACEN=memoria`, `SANTA_IA=plantillas`, `SANTA_VOZ=apagada` y deja vacíos `GOOGLE_CLOUD_PROJECT` y `K_SERVICE`. Gemini, Gemini TTS, Cloud Storage y el audio del navegador se simulan con `vi.mock` / `vi.stubGlobal`.
+- **Entorno:** `node` por defecto; las pruebas de componentes usan jsdom con el comentario `// @vitest-environment jsdom`. El alias `@/` se resuelve con `resolve.tsconfigPaths` (integrado en Vite, sin plugin).
+- **No se despliegan:** `*.test.ts(x)` y `vitest.config.mts` están en `.gcloudignore` y `.dockerignore`. `next build` sí revisa los tipos de las pruebas, así que deben compilar.
+
+| Archivo | Qué comprueba |
+|---|---|
+| `src/lib/santa.test.ts` | Las 5 plantillas incluyen nombre y ciudad (sin espacios de más), firman "Santa Claus" y recortan cartas largas con "...". |
+| `src/lib/gemini.test.ts` | `limpiarRespuesta` (quita Markdown, garantiza la firma, descarta vacías o de más de 2,500 caracteres); qué errores se reintentan (429, 5xx, tiempo) y cuáles no (401/403, 404); `geminiActivo`; y con un cliente simulado: principal OK, 429 → reintento, 404 → modelo de respaldo, 403 → se rinde, todo falla → `null`, la carta va entre `<carta>`. |
+| `src/lib/respuesta.test.ts` | Gemini primero; si devuelve `null` o lanza un error, usa una plantilla (nunca falla). |
+| `src/lib/voz.test.ts` | `textoParaVoz` (quita el "¡Jo, jo, jo!" sin tocar "José" ni el "¡" de "¡Hola"), `dividirEnPartes` (saludo + primera oración, despedida con firma, no pierde texto), `terminaEnSilencio` con audio sintético completo y cortado, y `vozActiva`. |
+| `src/lib/store.test.ts` | Almacén en memoria: paginación de la más reciente a la más antigua con cursor, total, límite de 1 a 30, cursor inválido y búsqueda por id. |
+| `src/app/api/carta/route.test.ts` | Validaciones de `POST` (JSON inválido, tipos, vacíos, más de 500 caracteres) y el flujo completo: responde 201 con plantilla, guarda y aparece en `GET`. |
+| `src/app/api/voz/route.test.ts` | 400 (JSON o id inválido, o texto libre), 503 (voz apagada), 404 (carta inexistente), audio desde la caché, streaming de Gemini sin el "Jo, jo, jo" y guardado en caché, 503 si Gemini falla de entrada, y 409 si se pide la misma carta mientras se genera. |
+| `src/components/BuzonNavideno.test.tsx` | Escena "NORTH POLE" sin postal, elfo mientras se envía, postal con destinatario, botón de voz y firma aparte, cartas recientes con "Ver postal" y voz, y cambio de pestaña. |
+| `src/components/FormularioCarta.test.tsx` | Cambios de nombre y ciudad, sugerencias rápidas (llenan o se agregan sin pasar de 500), error y campos desactivados al enviar, y envío. |
+| `src/components/VozDeSanta.test.tsx` | Con Web Audio y `fetch` simulados: lectura completa (pide solo el id, baja y sube la música, vuelve a "Escuchar"), aviso amable si la API falla y botón "Detener". |
+
+---
+
+## 9. Pendientes
+
+- Ninguno obligatorio. Ideas opcionales: pruebas de extremo a extremo con Playwright (la app real en el navegador) y correr `npm test` automáticamente antes de cada despliegue.

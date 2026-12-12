@@ -9,3 +9,7 @@ pnpm-debug.log*
 .DS_Store
 README.md
 docs
+# Pruebas automatizadas (solo se corren en local con npm test)
+**/*.test.ts
+**/*.test.tsx
+vitest.config.mts

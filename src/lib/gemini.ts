@@ -104,14 +104,14 @@ export function clienteGemini(): Promise<GoogleGenAI | null> {
 const esperar = (ms: number) => new Promise((resolver) => setTimeout(resolver, ms));
 
 /** 429 (cuota/saturación), 5xx y tiempos agotados merecen otro intento; el resto no. */
-function esReintentable(error: unknown): boolean {
+export function esReintentable(error: unknown): boolean {
   if (error instanceof ApiError) {
     return error.status === 429 || error.status >= 500;
   }
   return error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError");
 }
 
-function sinPermiso(error: unknown): boolean {
+export function sinPermiso(error: unknown): boolean {
   return error instanceof ApiError && (error.status === 401 || error.status === 403);
 }
 
@@ -122,7 +122,7 @@ function describirError(error: unknown): string {
 }
 
 /** Deja el texto como carta: sin Markdown y siempre firmada "Santa Claus" al final. */
-function limpiarRespuesta(texto: string): string | null {
+export function limpiarRespuesta(texto: string): string | null {
   let limpio = texto
     .replace(/\r\n/g, "\n")
     .replace(/\*\*|__|^#+\s*/gm, "")
