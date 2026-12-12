@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { generarRespuesta, type CartaRecord } from "@/lib/santa";
+import { generarRespuesta } from "@/lib/respuesta";
+import type { CartaRecord } from "@/lib/santa";
 import {
   agregarCarta,
   LIMITE_POR_DEFECTO,
@@ -83,7 +84,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const respuesta = generarRespuesta({
+  const { respuesta, origen } = await generarRespuesta({
     nombre: nombreLimpio,
     ciudad: ciudadLimpia,
     carta: cartaLimpia,
@@ -96,6 +97,7 @@ export async function POST(request: Request) {
     carta: cartaLimpia,
     respuesta,
     fecha: new Date().toISOString(),
+    origen,
   };
 
   // Si falla el guardado, Santa responde igual pero se avisa en los logs

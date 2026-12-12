@@ -4,10 +4,13 @@ export interface CartaInput {
   carta: string;
 }
 
+export type OrigenRespuesta = "gemini" | "plantilla";
+
 export interface CartaRecord extends CartaInput {
   id: string;
   respuesta: string;
   fecha: string;
+  origen?: OrigenRespuesta; // quién escribió la respuesta (las cartas antiguas no lo tienen)
 }
 
 type PlantillaRespuesta = (datos: {
@@ -60,14 +63,8 @@ function crearExtracto(carta: string): string {
   return `${limpia.slice(0, 72).trimEnd()}...`;
 }
 
-/**
- * Genera una respuesta cálida y festiva de Santa Claus a partir de plantillas.
- *
- * Nota de arquitectura: esta función encapsula la generación de texto para que
- * pueda reemplazarse fácilmente en el futuro por una llamada a un modelo de IA
- * (por ejemplo, Gemini API) sin modificar los endpoints ni la interfaz.
- */
-export function generarRespuesta({ nombre, ciudad, carta }: CartaInput): string {
+/** Respuesta de respaldo a partir de plantillas: siempre funciona, sin red. */
+export function generarRespuestaPlantilla({ nombre, ciudad, carta }: CartaInput): string {
   const indice = Math.floor(Math.random() * PLANTILLAS.length);
   const plantilla = PLANTILLAS[indice];
   return plantilla({

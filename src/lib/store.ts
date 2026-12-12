@@ -88,6 +88,7 @@ function aCarta(id: string, datos: FirebaseFirestore.DocumentData): CartaRecord 
     carta: String(datos.carta ?? ""),
     respuesta: String(datos.respuesta ?? ""),
     fecha: String(datos.fecha ?? ""),
+    ...(datos.origen === "gemini" || datos.origen === "plantilla" ? { origen: datos.origen } : {}),
   };
 }
 

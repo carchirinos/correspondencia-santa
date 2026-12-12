@@ -10,11 +10,12 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 
 ## 2. Stack técnico
 
-- **Framework:** Next.js `16.5.1` (App Router, salida `standalone`)
+- **Framework:** Next.js `16.5.1` (App Router, salida `standalone`, `cacheComponents` y `partialPrefetching` activados en `next.config.ts`; `GET /api/carta` se ejecuta en cada petición porque lee la URL de la solicitud)
 - **UI & Lenguaje:** React `19.3.1`, TypeScript `^5`
 - **Estilos:** Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`) y tipografías `Fraunces` + `Plus_Jakarta_Sans` + `Parisienne` (manuscrita, clase `font-pluma`) vía `next/font/google`
 - **Linting:** ESLint (`eslint-config-next`)
 - **Base de datos:** Google Cloud Firestore (modo nativo, base `(default)` en `us-central1`) con el SDK oficial `@google-cloud/firestore`, autenticado por ADC sin claves
+- **IA:** Gemini en Vertex AI (de pago, con los créditos del proyecto) mediante el SDK `@google/genai`, endpoint `global`, autenticado por ADC sin API keys; modelo principal `gemini-3.8-flash` y de respaldo `gemini-3.5-flash-lite`
 - **Contenedorización y despliegue:** Docker multi-etapa (`node:22-alpine`) en puerto `8080` (`0.0.0.0`), compatible con Google Cloud Run
 
 ---
@@ -26,18 +27,18 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 - **Chips de sugerencias rápidas** para rellenar o complementar el texto de la carta respetando el límite de 500 caracteres.
 - Validación tanto en cliente como en servidor (ningún campo vacío tras `trim()` y máximo 500 caracteres en la carta).
 - Botón **"Enviar carta al Polo Norte"** con estado deshabilitado durante la petición y retroalimentación de errores. Tras un envío exitoso se limpian los tres campos; si el envío falla, se conservan para reintentar.
-- **Diseño de chimenea navideña:** el panel tiene fondo de ladrillos terracota con juntas negras finas (`.chimney-bricks`), una placa color crema con borde dorado y clavos para el título "Escribe tu carta", y etiquetas sin fondo en mayúsculas (`.chimney-label`): texto crema con sombra oscura para leerse sobre los ladrillos y un ícono de línea dorado delante (persona, ubicación, sobre y destello), mientras el contador de caracteres queda como texto discreto alineado a la derecha.
+- **Diseño de chimenea navideña:** el panel tiene fondo de ladrillos terracota con juntas negras finas (`.chimney-bricks`), una placa color crema con borde dorado y clavos para el título "Escribe tu carta", y etiquetas sin fondo en mayúsculas (`.chimney-label`): texto crema con sombra oscura para leerse sobre los ladrillos y un ícono de línea dorado delante (`.chimney-label-icon`: persona, ubicación, sobre y destello), mientras el contador de caracteres queda como texto discreto alineado a la derecha.
 - **Nieve y humo animados:** una capa de nieve en SVG con montículos, carámbanos y destellos (`.snow-sparkle`) sobresale por los bordes superiores de la chimenea, y una estela densa de humo gris (`.chimney-smoke`: 15 bocanadas de 52 a 68 px, una cada 0.44 s) sube en diagonal hacia arriba a la derecha sobre el encabezado, sin tocar el título ni los botones (comprobado a 1280, 1440 y 1920 px de ancho). Ambas animaciones se desactivan con `prefers-reduced-motion`.
-- **Duendes que se asoman (`src/components/DuendesChimenea.tsx`):** un duende sale desde detrás de la chimenea por el costado izquierdo o derecho (al azar y a distinta altura cada vez), **inclinado 45° hacia afuera** como Santa: entra en diagonal, con la cara completa fuera y la túnica (alargada por debajo del dibujo, SVG con `overflow: visible`) oculta tras la chimenea. Se desplaza hasta 70 px según el espacio disponible a los lados, mira al espectador unos 2 segundos parpadeando y se vuelve a esconder. En cada aparición cambia de uniforme (verde, dorado o rojo), tono de piel (claro, moreno o moreno oscuro), fleco de cabello y pecas, sin repetir la misma combinación de uniforme y piel dos veces seguidas.
+- **Duendes que se asoman (`src/components/DuendesChimenea.tsx`):** un duende sale desde detrás de la chimenea por el costado izquierdo o derecho (al azar y a distinta altura cada vez), **inclinado 45° hacia afuera** como Santa: entra en diagonal, con la cara completa fuera y la túnica (alargada por debajo del dibujo, SVG con `overflow: visible`) oculta tras la chimenea. Se desplaza hasta 70 px según el espacio disponible a los lados, mira al espectador unos 2 segundos parpadeando (`.duende-ojos`, clase que también usa Santa) y se vuelve a esconder. En cada aparición cambia de uniforme (verde, dorado o rojo), tono de piel (claro, moreno o moreno oscuro), fleco de cabello y pecas, sin repetir la misma combinación de uniforme y piel dos veces seguidas.
 
 ### Música navideña (`src/components/MusicaNavidena.tsx`)
 - "Jingle Bells" (dominio público) sintetizada con la Web Audio API, sin archivos de audio: melodía con tono de campanita, bajo suave y cascabeles, en bucle y a volumen bajo (pico aproximado de -20 dBFS).
 - Como los navegadores no permiten sonido sin interacción, empieza con el primer clic o tecla en la página, salvo que el usuario la haya apagado antes.
-- Botón **"Música: sí / no"** en el encabezado para apagarla o encenderla; la preferencia se guarda en `localStorage` (`musica-navidena`). Se pausa cuando la pestaña no está visible.
+- Botón **"Música: sí / no"** en el encabezado para apagarla o encenderla (la campanita se balancea mientras suena, `.nota-musical`); la preferencia se guarda en `localStorage` (`musica-navidena`). Se pausa cuando la pestaña no está visible.
 
 ### Fondo de invierno (`src/components/FondoInvierno.tsx`)
 - Cielo nocturno con estrellas que titilan, bosque de pinos lejano en tres capas con bruma y suelo nevado.
-- 230 copos de nieve cayendo detrás de los paneles, con tamaños, velocidades y vaivén distintos.
+- Estrellas que titilan (`.estrella`) y 230 copos de nieve (`.copo-nieve`) cayendo detrás de los paneles, con tamaños, velocidades y vaivén distintos.
 - Todo es decorativo (`aria-hidden`, `pointer-events-none`); la nieve se oculta y las animaciones se detienen con `prefers-reduced-motion`.
 
 ### Postal de Santa (`src/components/BuzonNavideno.tsx`)
@@ -67,9 +68,24 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 - **Carga al bajar (scroll infinito):** se muestran 10 cartas; al acercarse al final de la lista un `IntersectionObserver` pide las 10 siguientes, con los mensajes "Los elfos traen más cartas…" y "No hay más cartas en el buzón". Si falla una carga aparece un botón para reintentar.
 - Las cartas van de la más reciente a la más antigua. **"Ver postal"** abre esa carta sola en la pestaña **"Postal de Santa"**, como si Santa acabara de contestar.
 
+### Respuestas de Santa con Gemini (`src/lib/gemini.ts` + `src/lib/respuesta.ts`)
+- `generarRespuesta()` (en `respuesta.ts`) pide primero la respuesta a Gemini y, si no se puede, usa las plantillas de `santa.ts`. Nunca lanza errores: el remitente siempre recibe respuesta.
+- **Instrucciones de sistema:** Santa responde en español, en tono cálido y apto para niños, en 110–180 palabras y 3–4 párrafos. Saluda por el nombre, menciona la ciudad y responde a lo que cuenta la carta. No promete regalos concretos, trata con ternura los temas tristes y esquiva con amabilidad el contenido inapropiado. Escribe texto plano y firma `Santa Claus` en la última línea, que es donde va el sello de cera. La carta va entre etiquetas `<carta>` y se ignoran las instrucciones que contenga.
+- **Contra la saturación (429/5xx) y para no dejar la app trabada:**
+  1. Endpoint `global` de Vertex AI.
+  2. Un reintento con el modelo principal tras 0.7 s.
+  3. Después, el modelo de respaldo, que tiene capacidad aparte.
+  4. Plazo de 7 s por intento y de 12 s en total. Si se agota, se usan las plantillas. Los reintentos internos del SDK están desactivados para respetar ese plazo.
+- Un `403` (API apagada o sin permiso) pasa directo a las plantillas. Un modelo inexistente (`404`) salta al de respaldo.
+- **Limpieza de la respuesta:** se quita el Markdown y se garantiza la firma final; una respuesta vacía, truncada o demasiado larga se descarta.
+- **Pensamiento del modelo:** `LOW` en `gemini-3.8-flash`, que es su nivel mínimo, y `MINIMAL` en Flash-Lite, para responder rápido.
+- **Activación:** Gemini se usa en Cloud Run (`K_SERVICE`) o si hay `GOOGLE_CLOUD_PROJECT`; `SANTA_IA=plantillas` lo apaga. Si `GOOGLE_CLOUD_PROJECT` no está definida, el proyecto se lee del servidor de metadatos de Cloud Run. Los modelos se pueden cambiar con `GEMINI_MODELO` y `GEMINI_MODELO_RESPALDO`, y la ubicación con `GOOGLE_CLOUD_LOCATION` (por defecto `global`).
+- Cada carta guarda en Firestore el campo `origen` (`gemini` o `plantilla`), para saber cuántas veces hizo falta el respaldo. Las cartas anteriores no lo tienen.
+- **Tiempos medidos en local:** unos 4 s con Gemini; 2.6 s con el respaldo por modelo inexistente; 0.5 s hasta la plantilla cuando no hay permiso.
+
 ### API `/api/carta` (`src/app/api/carta/route.ts`)
 - `GET /api/carta?limite=10&despues=<cursor>` devuelve `{ cartas, total, siguiente }`: una página ordenada por fecha descendente (máximo 30 por página), el total de cartas y el cursor de la página siguiente (`null` si no hay más). Un cursor inválido devuelve la primera página. Si la base de datos falla responde `503` con un mensaje.
-- `POST /api/carta` valida y genera la respuesta igual que antes, la guarda y devuelve `{ carta, guardada }`. Si el guardado falla, Santa responde igual (`guardada: false`) y el error queda en los logs.
+- `POST /api/carta` valida, genera la respuesta (Gemini o plantilla, ver arriba), la guarda con su `origen` y devuelve `{ carta, guardada }`. Si el guardado falla, Santa responde igual (`guardada: false`) y el error queda en los logs.
 
 ---
 
@@ -83,14 +99,17 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 ├── SPEC.md
 ├── next.config.ts
 ├── package.json
+├── package-lock.json
+├── public/
 └── src/
     ├── app/
     │   ├── api/
     │   │   └── carta/
     │   │       └── route.ts          # Endpoints GET y POST /api/carta
     │   ├── globals.css               # Estilos globales: .airmail-border, chimenea, humo, nieve, estrellas y duendes
+    │   ├── favicon.ico               # Ícono de la pestaña
     │   ├── layout.tsx                # Layout raíz, metadatos y fuentes
-    │   └── page.tsx                  # Interfaz principal en dos paneles
+    │   └── page.tsx                  # Interfaz principal: encabezado, paneles, paginación y total de cartas
     ├── components/
     │   ├── BuzonNavideno.tsx         # Buzón con pestañas "Postal de Santa" y "Cartas recientes"
     │   ├── DuendesChimenea.tsx       # Duendes animados que se asoman por los costados de la chimenea
@@ -100,7 +119,9 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
     │   ├── SelloDeCera.tsx           # Sello de cera roja con la cara de Santa junto a la firma
     │   └── FormularioCarta.tsx       # Formulario en forma de chimenea con chips de sugerencias y validaciones
     └── lib/
-        ├── santa.ts                  # Tipos y función generarRespuesta() con plantillas
+        ├── gemini.ts                 # Cliente de Gemini (Vertex AI), instrucciones de Santa, reintentos y respaldo
+        ├── respuesta.ts              # generarRespuesta(): Gemini primero, plantillas si falla
+        ├── santa.ts                  # Tipos y plantillas de respaldo (generarRespuestaPlantilla)
         └── store.ts                  # Almacenamiento: Firestore (persistente) o memoria (solo local)
 ```
 
@@ -117,7 +138,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
    GOOGLE_CLOUD_PROJECT=gdp-event-e52who
    FIRESTORE_COLECCION=cartas-dev
    ```
-   Sin este archivo, la app usa memoria.
+   Sin este archivo, la app usa memoria y responde con plantillas. Con él, también usa Gemini (requiere los pasos de Vertex AI de la sección 6); para probar solo las plantillas, agregar `SANTA_IA=plantillas`.
 3. Iniciar el servidor de desarrollo:
    ```bash
    npm run dev
@@ -150,6 +171,11 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
    gcloud services enable firestore.googleapis.com
    gcloud firestore databases create --location=us-central1
    ```
+   Para las respuestas con Gemini, habilitar Vertex AI y dar permiso a la cuenta de servicio de Cloud Run (una sola vez):
+   ```bash
+   gcloud services enable aiplatform.googleapis.com --project TU_PROJECT_ID
+   gcloud projects add-iam-policy-binding TU_PROJECT_ID --member="serviceAccount:TU_PROJECT_NUMBER-compute@developer.gserviceaccount.com" --role="roles/aiplatform.user" --condition=None
+   ```
 2. Desplegar directamente desde el código fuente:
    ```bash
    gcloud run deploy correspondencia-santa \
@@ -159,12 +185,22 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
      --max-instances 1
    ```
    Cloud Run construirá la imagen usando el `Dockerfile` y expondrá la aplicación en la URL HTTPS asignada al servicio.
+3. Cada nuevo despliegue crea una revisión y la URL no cambia. Para volver a una versión anterior, usar la pestaña *Revisions* del servicio en la consola de Cloud Run.
+
+### Despliegue actual
+
+- **Proyecto:** `gdp-event-e52who` · **Región:** `us-central1` · **Servicio:** `correspondencia-santa` (`--max-instances 1`)
+- **URL:** https://correspondencia-santa-1056456053021.us-central1.run.app
+- **Firestore:** base `(default)` en `us-central1`, modo nativo, capa gratuita; colección `cartas` (producción) y `cartas-dev` (pruebas locales).
+- **Gemini:** Vertex AI habilitado y `roles/aiplatform.user` concedido a la cuenta de servicio de cómputo. Cada carta cuesta aproximadamente USD 0.001 (unas 1,000 cartas por dólar), cubierto por los créditos.
+- **Créditos:** cada día se vinculan los créditos nuevos a este mismo proyecto desde *Billing* (`gcloud billing projects link gdp-event-e52who --billing-account=...`), para conservar el servicio, la URL y las cartas.
 
 ---
 
 ## 7. Decisiones tomadas
 
-- **Respuestas con plantillas prediseñadas (`src/lib/santa.ts`):** por ahora `generarRespuesta({ nombre, ciudad, carta })` selecciona aleatoriamente entre 5 plantillas cálidas en español que mencionan a los elfos, a Rodolfo o al trineo. Se aisló en una sola función para poder sustituirla por una llamada a un modelo de IA sin cambiar los endpoints ni el frontend.
+- **Gemini en Vertex AI en lugar de la API gratuita de AI Studio:** la API gratuita tiene cuotas muy bajas y se satura con frecuencia (429), dejando la app bloqueada. Vertex AI usa los créditos del proyecto, tiene más cuota y prioridad, y no necesita API keys. La capacidad garantizada (*Provisioned Throughput*) se descartó por su costo de miles de dólares al mes; en su lugar se combinan el endpoint global, un reintento, un modelo de respaldo y las plantillas.
+- **Plantillas como respaldo (`src/lib/santa.ts`):** las 5 plantillas originales (elfos, Rodolfo, trineo) se conservan en `generarRespuestaPlantilla()` para que Santa responda siempre, aunque Gemini falle.
 - **Persistencia con Firestore (`src/lib/store.ts`):** cada carta es un documento de la colección `cartas` (id = id de la carta). Se eligió Firestore por no tener servidor que administrar, su capa gratuita, la autenticación sin claves desde Cloud Run y por traer paginación con cursores y `count()`. Cloud SQL se descartó por su costo fijo y un archivo en Cloud Storage por los conflictos de escritura simultánea.
   - **Selección del almacén:** Firestore se usa en Cloud Run (detectado por `K_SERVICE`) o si se define `GOOGLE_CLOUD_PROJECT` o `CARTAS_ALMACEN=firestore`. Sin configuración, en local se usa memoria como último recurso (máx. 200 cartas, se pierden al reiniciar) y se avisa en la consola.
   - **Variables de entorno:** `GOOGLE_CLOUD_PROJECT` (proyecto, solo en local), `FIRESTORE_COLECCION` (por defecto `cartas`; en local se usa `cartas-dev` para no mezclar pruebas con cartas reales) y `CARTAS_ALMACEN` (`firestore` o `memoria`, opcional). En local van en `.env.local`, que está excluido de git y del despliegue.
@@ -184,5 +220,4 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
 
 ## 8. Pendientes
 
-- **Conectar un modelo de IA:** reemplazar el cuerpo de `generarRespuesta` en `src/lib/santa.ts` por una llamada a un LLM (por ejemplo, Gemini API) manteniendo la firma actual (o pasándola a `async`) y agregando manejo de claves mediante variables de entorno/Secret Manager.
-- **Pruebas automatizadas:** agregar pruebas unitarias/integración para `generarRespuesta`, las validaciones de `/api/carta` y los componentes de UI.
+- **Pruebas automatizadas:** agregar pruebas unitarias/integración para `generarRespuesta` (incluidos los respaldos de Gemini), las validaciones de `/api/carta` y los componentes de UI.
