@@ -116,6 +116,8 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 ├── .gitignore
 ├── Dockerfile
 ├── SPEC.md
+├── docs/
+│   └── voz-santa/                # Risa de Santa aprobada (5 JO) y muestra de la voz, para la mejora futura de lectura en voz alta
 ├── next.config.ts
 ├── package.json
 ├── package-lock.json
@@ -215,6 +217,7 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
 - **Firestore:** base `(default)` en `us-central1`, modo nativo, capa gratuita; colección `cartas` (producción) y `cartas-dev` (pruebas locales).
 - **Gemini:** Vertex AI habilitado y `roles/aiplatform.user` concedido a la cuenta de servicio de cómputo. Cada carta cuesta aproximadamente USD 0.001 (unas 1,000 cartas por dólar), cubierto por los créditos.
 - **Créditos:** cada día se vinculan los créditos nuevos a este mismo proyecto desde *Billing* (`gcloud billing projects link gdp-event-e52who --billing-account=...`), para conservar el servicio, la URL y las cartas.
+- **Alerta de presupuesto:** "Aviso Santa" (id `9b431d71-d022-4693-8c2e-e57e5bb18161`) en la cuenta de facturación `013E39-08FED1-BEF5F1`, de USD 5 con avisos por correo al 50 % y al 90 %. Usa `--credit-types-treatment=exclude-all-credits` para medir el gasto real; si no, los créditos lo dejan en 0 y nunca avisa. Solo avisa, no detiene el gasto ni avisa cuando vence el crédito. Al cambiar de cuenta de créditos hay que crearla de nuevo en la cuenta nueva (API `billingbudgets.googleapis.com` ya habilitada).
 
 ---
 
@@ -240,5 +243,29 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
 ---
 
 ## 8. Pendientes
+
+- **Mejora futura: Santa lee su respuesta en voz alta (diseño aprobado el 12 de diciembre de 2026, sin implementar).**
+  - **Voz elegida tras varias muestras:**
+    - Gemini TTS en Vertex AI, modelo `gemini-3.1-flash-tts-preview`.
+    - Voz `Charon` en español de México (`languageCode: "es-MX"`), con `responseModalities: ["AUDIO"]`.
+    - Se descartaron `gemini-2.5-flash-tts` (risa débil) y las voces `Algenib` y `Orus`. Chirp 3 HD se descartó porque suena a locutor y no acepta indicaciones de actuación.
+  - **Instrucción de actuación aprobada** (va antes del texto): *"Interpreta a Santa Claus leyendo en voz alta su carta de respuesta a un niño. Eres un hombre mayor, corpulento y bonachón, con una voz MUY profunda, grave y resonante, de bajo, que retumba en el pecho; cálida y amable. Habla a un ritmo natural y animado, ni lento ni apresurado, con una sonrisa enorme que se nota en la voz. Lee en español de México. Este es el texto:"*
+  - **Risa fija:** el modelo no respeta un número exacto de "JO" (dijo 3, 4 o 6 según el intento). Por eso la risa aprobada, con 5 JO de ritmo parejo y el último alargado, es un clip fijo: `docs/voz-santa/risa-santa-5jo.wav` (3.1 s; PCM de 16 bits, 24 kHz, mono). Se reproduce al instante y antes de la lectura, y al texto se le quita el "¡Jo, jo, jo!" inicial que escriba Gemini, para que la risa no se repita. La muestra completa aprobada (risa más lectura) está en `docs/voz-santa/muestra-aprobada.wav`. La carpeta `docs/` no se sube a Cloud Run (`.gcloudignore` / `.dockerignore`); para usar la risa en la app, copiarla a `public/`, idealmente convertida a MP3 o AAC.
+  - **Funcionamiento previsto:**
+    1. Botón **"🔊 Escuchar a Santa"** en la postal y en cada carta reciente.
+    2. Ruta `POST /api/voz` que recibe solo el `id` de una carta existente en Firestore, para que nadie pueda generar voz con textos arbitrarios.
+    3. Lectura con `generateContentStream`, enviada al navegador mientras se genera (PCM reproducido con Web Audio). Así se evita esperar unos 25 s, que es lo que tarda en generarse un minuto de audio completo.
+    4. El audio completo se guarda en Cloud Storage: la siguiente vez suena desde el archivo, al instante y sin costo.
+    5. La música de fondo baja de volumen mientras Santa habla.
+    6. Si la voz falla, el botón muestra un aviso amable.
+  - **Costo medido:**
+    - Unos 25 tokens de audio por segundo, a USD 20 por millón con `gemini-3.1-flash-tts-preview`: ≈ USD 0.025–0.03 la primera vez que se escucha cada carta (≈ 1 minuto) y USD 0 las siguientes.
+    - El modelo `gemini-2.5-flash-tts` cuesta la mitad, pero su risa no convenció.
+    - Las muestras de prueba costaron ≈ USD 0.21 en total.
+  - **Preparación** (una sola vez; la cuenta de servicio ya tiene permiso por el rol de editor):
+    ```bash
+    gcloud storage buckets create gs://gdp-event-e52who-voces-santa --project gdp-event-e52who --location us-central1 --uniform-bucket-level-access
+    ```
+  - **Tiempo estimado:** unos 40 minutos.
 
 - **Pruebas automatizadas:** agregar pruebas unitarias/integración para `generarRespuesta` (incluidos los respaldos de Gemini), las validaciones de `/api/carta` y los componentes de UI.
