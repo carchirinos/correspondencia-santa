@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* "alto": escritorio con pantalla suficientemente alta. Solo ahí la página se ajusta
+   al alto de la ventana sin scroll; en ventanas bajas (laptops con escala de Windows,
+   por ejemplo 1200×560) los paneles toman su altura natural y la página hace scroll. */
+@custom-variant alto (@media (width >= 64rem) and (height >= 700px));
+
 @theme inline {
   --font-sans: var(--font-sans);
   --font-serif: var(--font-serif);

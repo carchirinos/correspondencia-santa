@@ -73,7 +73,7 @@ export function FormularioCarta({
   }
 
   return (
-    <div className="relative mx-auto w-full max-w-xl lg:h-full lg:min-h-0">
+    <div className="relative mx-auto w-full max-w-xl alto:h-full alto:min-h-0">
       {/* Humo que sale de la chimenea (decorativo) */}
       <div
         aria-hidden="true"
@@ -154,12 +154,12 @@ export function FormularioCarta({
 
     <section
       aria-labelledby="titulo-formulario"
-      className="chimney-bricks relative flex w-full flex-col overflow-hidden rounded-3xl border-[3px] border-[#120b09] shadow-[0_10px_30px_-10px_rgba(40,12,8,0.55)] lg:h-full lg:min-h-0 lg:overflow-y-auto"
+      className="chimney-bricks relative flex w-full flex-col overflow-hidden rounded-3xl border-[3px] border-[#120b09] shadow-[0_10px_30px_-10px_rgba(40,12,8,0.55)] alto:h-full alto:min-h-0 alto:overflow-y-auto"
     >
       {/* Espacio reservado bajo la capa de nieve */}
       <div aria-hidden="true" className="h-8 shrink-0" />
 
-      <div className="flex flex-1 flex-col px-5 pb-5 pt-1 sm:px-6 sm:pb-6 lg:min-h-0 lg:pb-4">
+      <div className="flex flex-1 flex-col px-5 pb-5 pt-1 sm:px-6 sm:pb-6 alto:min-h-0 lg:pb-4">
         {/* Placa de madera clara con borde dorado, "clavada" a la chimenea */}
         <div className="relative mb-3.5 shrink-0 rounded-2xl border-[3px] border-[#C9A24A] bg-gradient-to-b from-[#FFF9EE] to-[#F6E8D0] px-4 py-3 text-[#2A1A14] shadow-[0_6px_14px_-4px_rgba(0,0,0,0.6)] ring-1 ring-[#120b09]/70">
           <span
@@ -190,10 +190,10 @@ export function FormularioCarta({
         <form
           suppressHydrationWarning
           onSubmit={onSubmit}
-          className="flex flex-1 flex-col justify-between gap-3.5 lg:min-h-0 lg:gap-3"
+          className="flex flex-1 flex-col justify-between gap-3.5 alto:min-h-0 lg:gap-3"
           noValidate
         >
-          <div className="flex flex-col gap-3 lg:min-h-0 lg:flex-1">
+          <div className="flex flex-col gap-3 alto:min-h-0 alto:flex-1">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label
@@ -242,7 +242,7 @@ export function FormularioCarta({
               </div>
             </div>
 
-            <div className="flex flex-col lg:min-h-0 lg:flex-1">
+            <div className="flex flex-col alto:min-h-0 alto:flex-1">
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <label
                   htmlFor="carta"
@@ -272,7 +272,7 @@ export function FormularioCarta({
                 onChange={(e) => onCartaChange(e.target.value)}
                 placeholder="Querido Santa, este año me gustaría..."
                 disabled={enviando}
-                className="w-full resize-none rounded-xl lg:min-h-[4.5rem] lg:flex-1 border-2 border-[#E6D5C0] bg-[#FFFDF9] px-3.5 py-2.5 text-sm leading-relaxed text-[#241914] shadow-inner placeholder:text-[#8E7A6E] focus:border-[#F6D365] focus:outline-none focus:ring-2 focus:ring-[#F6D365]/40 disabled:opacity-60 sm:text-base"
+                className="w-full resize-none rounded-xl alto:min-h-[4.5rem] alto:flex-1 border-2 border-[#E6D5C0] bg-[#FFFDF9] px-3.5 py-2.5 text-sm leading-relaxed text-[#241914] shadow-inner placeholder:text-[#8E7A6E] focus:border-[#F6D365] focus:outline-none focus:ring-2 focus:ring-[#F6D365]/40 disabled:opacity-60 sm:text-base"
               />
             </div>
 

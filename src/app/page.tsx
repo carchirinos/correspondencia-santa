@@ -163,7 +163,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="relative isolate min-h-screen overflow-x-clip bg-[#0B1A33] lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden">
+    <div className="relative isolate min-h-screen overflow-x-clip bg-[#0B1A33] lg:flex lg:flex-col alto:h-dvh alto:overflow-hidden">
       <FondoInvierno />
 
       <header className="relative z-10 shrink-0 border-b border-[#E7D7C2] bg-[#9B1C2E] text-white shadow-sm">
@@ -202,11 +202,11 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="relative z-10 w-full flex-1 py-4 lg:min-h-0">
+      <main className="relative z-10 w-full flex-1 py-4 alto:min-h-0">
         {/* Mismo espacio en el borde izquierdo, entre los paneles y en el borde derecho
             (justify-evenly); cada panel mide hasta 36rem y deja al menos 3rem en cada espacio */}
-        <div className="grid grid-cols-1 gap-6 lg:flex lg:h-full lg:min-h-0 lg:justify-evenly lg:gap-0">
-          <div className="flex justify-center px-4 sm:px-6 lg:min-h-0 lg:w-[min(36rem,calc((100vw-9rem)/2))] lg:px-0">
+        <div className="grid grid-cols-1 gap-6 lg:flex alto:h-full alto:min-h-0 lg:justify-evenly lg:gap-0">
+          <div className="flex justify-center px-4 sm:px-6 alto:min-h-0 lg:w-[min(36rem,calc((100vw-9rem)/2))] lg:px-0">
           <FormularioCarta
             nombre={nombre}
             ciudad={ciudad}
@@ -220,10 +220,10 @@ export default function HomePage() {
           />
           </div>
 
-          <div className="flex justify-center px-4 sm:px-6 lg:min-h-0 lg:w-[min(36rem,calc((100vw-9rem)/2))] lg:px-0">
+          <div className="flex justify-center px-4 sm:px-6 alto:min-h-0 lg:w-[min(36rem,calc((100vw-9rem)/2))] lg:px-0">
 
           {/* Contenedor del buzón: Santa se asoma por su costado derecho */}
-          <div className="relative w-full max-w-xl lg:h-full lg:min-h-0">
+          <div className="relative w-full max-w-xl alto:h-full alto:min-h-0">
           <SantaBuzon />
           <BuzonNavideno
             pestanaActiva={pestanaActiva}

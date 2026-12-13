@@ -52,7 +52,7 @@ export function BuzonNavideno({
   return (
     <section
       aria-labelledby="titulo-buzon"
-      className="escritorio-madera relative mx-auto flex w-full max-w-xl flex-col rounded-xl p-5 pt-9 sm:p-6 sm:pt-10 lg:h-full lg:min-h-0"
+      className="escritorio-madera relative mx-auto flex w-full max-w-xl flex-col rounded-xl p-5 pt-9 sm:p-6 sm:pt-10 alto:h-full alto:min-h-0"
     >
       <div className="mb-4 flex shrink-0 flex-col gap-3 border-b border-[#F3D2B4]/20 pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -163,7 +163,7 @@ export function BuzonNavideno({
           </div>
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center rounded-2xl papel-antiguo-claro border-2 border-dashed border-[#B8925A]/70 px-6 py-10 text-center shadow-[0_4px_10px_rgba(50,28,10,0.4)]">
-            <EscenaPoloNorte className="mb-3 h-44 w-auto max-w-full sm:h-52 lg:h-[clamp(9rem,30dvh,17rem)]" />
+            <EscenaPoloNorte className="mb-3 h-44 w-auto max-w-full sm:h-52 alto:h-[clamp(9rem,30dvh,17rem)]" />
             <h3 className="font-serif text-lg font-bold text-[#241914] sm:text-xl">
               Tu postal de Santa aparecerá aquí
             </h3>
@@ -342,8 +342,10 @@ function ListaCartas({
   }, [hayMasCartas, onCargarMas]);
 
   return (
-    // Bandeja verde: encabezado arriba y las cartas apoyadas encima, con franjas verdes a los lados
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl bg-[#184E3A] shadow-[0_6px_16px_rgba(30,10,4,0.5)] ring-1 ring-[#0F3527]">
+    // Bandeja verde: encabezado arriba y las cartas apoyadas encima, con franjas verdes a los lados.
+    // En escritorio con ventana baja la página hace scroll; la bandeja se limita a 75vh
+    // para que la lista siga desplazándose por dentro y cargue de 10 en 10.
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:max-h-[75vh] alto:max-h-none rounded-xl bg-[#184E3A] shadow-[0_6px_16px_rgba(30,10,4,0.5)] ring-1 ring-[#0F3527]">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#0F3527] bg-[linear-gradient(to_bottom,#1F5D45,#184E3A)] px-4 py-2.5">
         <h3 className="font-serif text-base font-bold text-[#FCE4C8] drop-shadow-[0_1px_1px_rgba(0,0,0,0.4)] sm:text-lg">
           Cartas recientes en el Polo Norte
