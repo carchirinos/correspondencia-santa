@@ -10,7 +10,11 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VozDeSanta } from "./VozDeSanta";
 
+// Cada prueba usa su propio id: la voz descargada se queda en memoria
 const ID = "0bff4bdb-48a8-4c03-ab2f-8d0496a3c99a";
+const ID_ERROR = "1bff4bdb-48a8-4c03-ab2f-8d0496a3c99a";
+const ID_DETENER = "2bff4bdb-48a8-4c03-ab2f-8d0496a3c99a";
+const ID_REPETIR = "3bff4bdb-48a8-4c03-ab2f-8d0496a3c99a";
 
 // ---------- Web Audio simulado (jsdom no tiene audio) ----------
 const fuentes: { onended: (() => void) | null }[] = [];
@@ -109,7 +113,7 @@ describe("VozDeSanta", () => {
             ),
       ),
     );
-    render(<VozDeSanta id={ID} />);
+    render(<VozDeSanta id={ID_ERROR} />);
     fireEvent.click(screen.getByRole("button", { name: "Escuchar a Santa" }));
 
     await waitFor(() =>
@@ -131,7 +135,7 @@ describe("VozDeSanta", () => {
             : new Promise<Response>(() => {}), // nunca responde
       ),
     );
-    render(<VozDeSanta id={ID} />);
+    render(<VozDeSanta id={ID_DETENER} />);
     fireEvent.click(screen.getByRole("button", { name: "Escuchar a Santa" }));
     fireEvent.click(
       await screen.findByRole("button", { name: /Santa se aclara la voz/ }),
@@ -140,5 +144,48 @@ describe("VozDeSanta", () => {
       screen.getByRole("button", { name: "Escuchar a Santa" }),
     ).toBeTruthy();
     expect(eventosMusica).toEqual([true, false]);
+  });
+
+  it("tras 'Detener', la descarga sigue y al volver a escuchar no se pide otra vez", async () => {
+    let flujo!: ReadableStreamDefaultController<Uint8Array>;
+    const fetchFalso = vi.fn(async (url: string) =>
+      url.endsWith(".mp3")
+        ? respuestaRisa()
+        : new Response(
+            new ReadableStream<Uint8Array>({ start: (c) => void (flujo = c) }),
+            { status: 200 },
+          ),
+    );
+    vi.stubGlobal("fetch", fetchFalso);
+    const pedidasDeVoz = () =>
+      fetchFalso.mock.calls.filter(([u]) => u === "/api/voz").length;
+
+    render(<VozDeSanta id={ID_REPETIR} />);
+    fireEvent.click(screen.getByRole("button", { name: "Escuchar a Santa" }));
+    await waitFor(() => expect(flujo).toBeTruthy());
+    await act(async () => flujo.enqueue(new Uint8Array(24_000))); // 0.5 s
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Detener la voz de Santa" }),
+    );
+    expect(
+      screen.getByRole("button", { name: "Escuchar a Santa" }),
+    ).toBeTruthy();
+
+    // El resto de la voz sigue llegando aunque nadie la escuche
+    await act(async () => {
+      flujo.enqueue(new Uint8Array(24_000));
+      flujo.close();
+    });
+
+    // Volver a escuchar: sale de la memoria, sin otra petición a /api/voz
+    fuentes.length = 0;
+    fireEvent.click(screen.getByRole("button", { name: "Escuchar a Santa" }));
+    await screen.findByRole("button", { name: "Detener la voz de Santa" });
+    expect(pedidasDeVoz()).toBe(1);
+    await waitFor(() => expect(fuentes.length).toBeGreaterThanOrEqual(2)); // risa + lectura
+    await act(async () => fuentes.at(-1)!.onended?.());
+    expect(
+      screen.getByRole("button", { name: "Escuchar a Santa" }),
+    ).toBeTruthy();
   });
 });
