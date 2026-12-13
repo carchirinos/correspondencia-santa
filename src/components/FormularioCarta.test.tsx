@@ -43,18 +43,18 @@ describe("FormularioCarta", () => {
     expect(props.onCiudadChange).toHaveBeenCalledWith("Puebla");
   });
 
-  it("una sugerencia rápida llena la carta vacía", () => {
+  it("una sugerencia rápida llena la carta vacía, con el saludo", () => {
     const props = formulario();
-    fireEvent.click(screen.getByRole("button", { name: /libro de aventuras/ }));
+    fireEvent.click(screen.getByRole("button", { name: "+ Una bicicleta" }));
     expect(props.onCartaChange).toHaveBeenCalledWith(
-      "Este año me esforcé mucho y me gustaría recibir un libro de aventuras.",
+      "Querido Santa:\nEste año me porté bien y me gustaría una bicicleta para pasear con mis amigos.",
     );
   });
 
   it("una sugerencia se agrega al final sin pasar de 500 caracteres", () => {
     const onCartaChange = vi.fn();
     formulario({ carta: "a".repeat(490), onCartaChange });
-    fireEvent.click(screen.getByRole("button", { name: /libro de aventuras/ }));
+    fireEvent.click(screen.getByRole("button", { name: "+ Una bicicleta" }));
     const nueva = onCartaChange.mock.calls[0][0] as string;
     expect(nueva.startsWith(`${"a".repeat(490)} Este`)).toBe(true);
     expect(nueva).toHaveLength(500);

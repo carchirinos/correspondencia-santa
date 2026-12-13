@@ -3,14 +3,37 @@
 import type { FormEvent, ReactNode } from "react";
 import { DuendesChimenea } from "@/components/DuendesChimenea";
 
+// Chips cortos con lo que más piden los niños (encuestas y cartas de Navidad
+// 2025–2026); al pulsarlos se agrega una frase sencilla, como la escribiría un niño
 const SUGERENCIAS_RAPIDAS = [
-  "Deseo mucha salud, paz y alegría para toda mi familia esta Navidad.",
-  "Este año me esforcé mucho y me gustaría recibir un libro de aventuras.",
-  "¿Cómo están Rodolfo y los elfos en el taller del Polo Norte?",
-  "Quiero agradecer por los momentos felices de este año y desear felices fiestas.",
+  {
+    chip: "Una bicicleta",
+    texto: "Este año me porté bien y me gustaría una bicicleta para pasear con mis amigos.",
+  },
+  {
+    chip: "Una casa de muñecas",
+    texto: "Me encantaría una casa de muñecas para jugar a que celebran su propia Navidad.",
+  },
+  {
+    chip: "Una patineta",
+    texto: "Quisiera una patineta para aprender trucos en el parque.",
+  },
+  {
+    chip: "Bloques para armar",
+    texto: "Me gustaría una caja de bloques para armar castillos, naves y robots.",
+  },
+  {
+    chip: "Un carrito a control",
+    texto: "Quiero un carrito a control remoto para hacer carreras en casa.",
+  },
+  {
+    chip: "Cartas coleccionables",
+    texto: "Me encantaría un sobre de cartas coleccionables para completar mi colección.",
+  },
 ];
 
 const MAX_CARTA_LENGTH = 500;
+const SALUDO_CARTA = "Querido Santa:\n";
 
 interface FormularioCartaProps {
   nombre: string;
@@ -38,8 +61,9 @@ export function FormularioCarta({
   const caracteresRestantes = MAX_CARTA_LENGTH - carta.length;
 
   function aplicarSugerencia(sugerencia: string) {
+    // Si la carta empieza con una sugerencia, se encabeza con el saludo
     if (!carta.trim()) {
-      onCartaChange(sugerencia.slice(0, MAX_CARTA_LENGTH));
+      onCartaChange(`${SALUDO_CARTA}${sugerencia}`.slice(0, MAX_CARTA_LENGTH));
       return;
     }
 
@@ -252,15 +276,15 @@ export function FormularioCarta({
                 Sugerencias rápidas
               </p>
               <div className="flex flex-wrap gap-1.5">
-                {SUGERENCIAS_RAPIDAS.map((sugerencia) => (
+                {SUGERENCIAS_RAPIDAS.map(({ chip, texto }) => (
                   <button
-                    key={sugerencia}
+                    key={chip}
                     type="button"
                     disabled={enviando}
-                    onClick={() => aplicarSugerencia(sugerencia)}
+                    onClick={() => aplicarSugerencia(texto)}
                     className="rounded-full border border-[#E6D5C0] bg-[#FFF8F0]/95 px-2.5 py-1 text-left text-[11px] font-medium text-[#241914] shadow-xs transition hover:border-[#184E3A] hover:bg-white hover:text-[#184E3A] focus:outline-none focus:ring-2 focus:ring-[#F6D365]/60 disabled:cursor-not-allowed disabled:opacity-50 sm:text-xs"
                   >
-                    + {sugerencia}
+                    + {chip}
                   </button>
                 ))}
               </div>
@@ -290,10 +314,7 @@ export function FormularioCarta({
                 Enviando al Polo Norte...
               </>
             ) : (
-              <>
-                <span aria-hidden="true">🛷</span>
-                Enviar carta al Polo Norte
-              </>
+              "Enviar carta al Polo Norte"
             )}
           </button>
         </form>
