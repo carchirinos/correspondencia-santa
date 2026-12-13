@@ -177,12 +177,13 @@ export default function HomePage() {
               La Correspondencia de Santa
             </h1>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <MusicaNavidena />
-            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-medium text-[#FFF8F0] sm:text-sm">
+            {/* Solo un letrero: texto sin borde ni fondo para que no parezca un botón */}
+            <p className="inline-flex cursor-default select-none items-center gap-1.5 font-serif text-xs italic text-[#FCE4C8]/85 sm:text-sm">
               <span aria-hidden="true">❄️</span>
-              <span>Taller de Cartas Abierto</span>
-            </div>
+              <span>Taller de cartas abierto</span>
+            </p>
           </div>
         </div>
       </header>
