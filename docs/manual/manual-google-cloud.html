@@ -60,7 +60,7 @@
     Manual básico de la CLI <code>gcloud</code>, Cloud Run, Firestore,<br>
     Cloud Storage, facturación y Gemini en Vertex AI<br><br>
     Construido paso a paso con el proyecto <b>“La Correspondencia de Santa”</b><br>
-    Edición 2 · 13 de diciembre de 2026
+    Edición 2.1 · 13 de diciembre de 2026
   </div>
 </section>
 
@@ -672,7 +672,9 @@ const r = await ia.models.generateContent({
   <tr><td>Gemini TTS (voz)</td><td>≈ 25 tokens de audio por segundo, USD 20 por millón</td><td>≈ USD 0.03–0.04 la primera vez que se escucha una carta; 0 después</td></tr>
   <tr><td>Cloud Storage</td><td>Por GB almacenado</td><td>Dentro de la capa gratuita (5 GB en us-central1)</td></tr>
 </table>
-<p>Al 12 de diciembre el gasto total era de unos <b>USD 0.25</b> (la mayor parte, las muestras de voz). Reglas que seguimos para no gastar de más:</p>
+<p>Al 12 de diciembre el gasto total era de unos <b>USD 0.25</b> (la mayor parte, las muestras de voz), cobrados al crédito anterior.</p>
+<p><b>13 de diciembre:</b> la consola de facturación mostraba el crédito nuevo (cuenta <code>015F6D…61A2DA</code>, vinculada el 12 de diciembre) <b>intacto en USD 5</b>, aunque ese día hubo un despliegue y pruebas de la familia con cartas y voz. Motivos: la cuenta era nueva, los cargos son de centavos y la consola los redondea, casi todo cae en la capa gratuita y Google muestra el consumo con horas de retraso (hasta un día). Lo que más puede notarse es la voz (unos 3–4 centavos por carta la primera vez).</p>
+<p>Reglas que seguimos para no gastar de más:</p>
 <ul>
   <li>Preguntar antes de crear recursos de pago.</li>
   <li><code>--max-instances 1</code> en Cloud Run.</li>
