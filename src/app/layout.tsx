@@ -30,7 +30,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    // suppressHydrationWarning: Chrome en iPhone agrega __gcrremoteframetoken a <html>
     <html
+      suppressHydrationWarning
       lang="es"
       className={`${fraunces.variable} ${parisienne.variable} ${plusJakarta.variable} h-full antialiased`}
     >

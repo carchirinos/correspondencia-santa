@@ -185,7 +185,10 @@ export function FormularioCarta({
           </p>
         </div>
 
+        {/* suppressHydrationWarning: Chrome en iPhone agrega atributos __gcruniqueid al
+            formulario y sus campos (autocompletar) antes de que cargue React */}
         <form
+          suppressHydrationWarning
           onSubmit={onSubmit}
           className="flex flex-1 flex-col justify-between gap-3.5 lg:min-h-0 lg:gap-3"
           noValidate
@@ -201,6 +204,7 @@ export function FormularioCarta({
                   Tu nombre
                 </label>
                 <input
+                  suppressHydrationWarning
                   id="nombre"
                   name="nombre"
                   type="text"
@@ -223,6 +227,7 @@ export function FormularioCarta({
                   Tu ciudad
                 </label>
                 <input
+                  suppressHydrationWarning
                   id="ciudad"
                   name="ciudad"
                   type="text"
@@ -257,6 +262,7 @@ export function FormularioCarta({
                 </span>
               </div>
               <textarea
+                suppressHydrationWarning
                 id="carta"
                 name="carta"
                 required

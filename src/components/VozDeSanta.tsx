@@ -155,6 +155,9 @@ function obtenerDescarga(id: string): Descarga {
 async function reproducir(id: string) {
   detener();
   const ctx = new AudioContext();
+  // Se crea dentro del clic; si aun así nace suspendido (iPhone al volver de otra
+  // app), se pide arrancar mientras el gesto sigue vigente
+  if (ctx.state !== "running") ctx.resume().catch(() => {});
   const sesion = { id, ctx };
   actual = sesion;
   const vigente = () => actual === sesion;

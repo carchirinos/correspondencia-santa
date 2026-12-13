@@ -6,7 +6,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // sintetizada con Web Audio API, sin archivos de audio.
 // Los navegadores no permiten sonar sin interacción del usuario, así que la
 // música empieza con el primer clic o tecla en la página (si no se apagó antes)
-// y el botón la apaga o la enciende. Siempre carga encendida.
+// y el botón la apaga o la enciende. Siempre carga encendida. En celulares el
+// navegador solo da permiso al levantar el dedo (touchend/click), y en iPhone el
+// audio se rehace con un toque al volver de otra app.
 
 const VOLUMEN = 0.07; // volumen general bajo
 const VOLUMEN_CON_SANTA = 0.2; // fracción del volumen mientras Santa habla
@@ -216,17 +218,29 @@ export function MusicaNavidena() {
     setSonando(true);
   }, []);
 
-  // Arranca al cargar; si el navegador lo deja suspendido, se reanuda con la primera interacción
+  // Arranca al cargar; si el navegador no la deja sonar, arranca con el siguiente gesto.
+  // - En celulares el permiso de sonar llega al levantar el dedo (touchend/click), no
+  //   al tocar (pointerdown solo vale con ratón), así que se escuchan todos esos eventos.
+  // - En iPhone, al cambiar de app el audio queda "interrumpido" y al volver ya no se
+  //   puede reanudar; además bloquea la voz de Santa. Por eso, si el audio no está
+  //   sonando, el gesto no intenta reanudarlo: cierra ese audio y crea uno nuevo dentro
+  //   del gesto (lo mismo que pulsar "no" y luego "sí").
+  // Los escuchadores se quedan mientras la página está abierta.
   useEffect(() => {
     iniciar();
 
-    const eventos = ["pointerdown", "keydown"] as const;
+    const eventos = ["pointerdown", "pointerup", "touchend", "click", "keydown"] as const;
     const alInteractuar = (e: Event) => {
       // El clic en el propio botón lo maneja el botón
       if (botonRef.current?.contains(e.target as Node)) return;
-      quitar();
+      // Con la música sonando o apagada no se hace nada
       const r = reproductor.current;
-      if (r && r.ctx.state === "suspended" && !document.hidden) void r.ctx.resume();
+      if (!r || r.ctx.state === "running" || document.hidden) return;
+      // "suspended", "interrupted" (iPhone) o un audio que se cerró solo: se rehace
+      clearInterval(r.temporizador);
+      cerrarContexto(r.ctx);
+      reproductor.current = null;
+      iniciar();
     };
     const quitar = () =>
       eventos.forEach((n) => document.removeEventListener(n, alInteractuar, true));
@@ -254,8 +268,10 @@ export function MusicaNavidena() {
     const alCambiarVisibilidad = () => {
       const r = reproductor.current;
       if (!r) return;
-      if (document.hidden) void r.ctx.suspend();
-      else void r.ctx.resume();
+      // iOS puede negarse a reanudar ("Failed to start the audio device"); en ese
+      // caso el siguiente toque en la página lo vuelve a intentar
+      if (document.hidden) r.ctx.suspend().catch(() => {});
+      else r.ctx.resume().catch(() => {});
     };
     document.addEventListener("visibilitychange", alCambiarVisibilidad);
     return () => {
