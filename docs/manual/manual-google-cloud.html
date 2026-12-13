@@ -60,7 +60,7 @@
     Manual básico de la CLI <code>gcloud</code>, Cloud Run, Firestore,<br>
     Cloud Storage, facturación y Gemini en Vertex AI<br><br>
     Construido paso a paso con el proyecto <b>“La Correspondencia de Santa”</b><br>
-    Edición 2.2 · 13 de diciembre de 2026
+    Edición 2.3 · 13 de diciembre de 2026
   </div>
 </section>
 
@@ -184,7 +184,7 @@ gcloud  run    services    describe  correspondencia-santa  --region us-central1
   <tr><td>12 dic</td><td>Cambiar al crédito nuevo y crear un proyecto de práctica</td><td><code>gcloud billing projects link</code>, <code>gcloud projects create</code></td></tr>
   <tr><td>13 dic</td><td>Publicar las correcciones de las pruebas con la familia</td><td><code>gcloud run services describe</code>, <code>gcloud run deploy</code>, <code>gcloud run revisions list</code></td></tr>
   <tr><td>13 dic</td><td>Revisar créditos y borrar los 4 proyectos viejos del curso</td><td><code>gcloud billing accounts list</code>, <code>gcloud projects list</code>, <code>gcloud projects delete</code></td></tr>
-  <tr><td>13 dic</td><td>Canjear el cupón del día sin crear proyecto e intercambiar cuentas: la app al crédito nuevo, el lab al anterior</td><td><code>gcloud billing accounts list</code>, <code>gcloud billing projects link</code>, <code>gcloud billing projects list</code></td></tr>
+  <tr><td>13 dic</td><td>Canjear el cupón del día sin crear proyecto e intercambiar cuentas: la app al crédito nuevo, el lab al anterior</td><td><code>gcloud billing accounts list</code>, <code>gcloud billing projects link</code>, <code>gcloud billing projects list</code>, <code>gcloud billing budgets create</code></td></tr>
 </table>
 
 <h3>Revisiones de Cloud Run (cada despliegue crea una)</h3>
@@ -413,6 +413,16 @@ gcloud billing projects list --billing-account=011BA8-871A63-3B8B20</pre>
   --credit-types-treatment=exclude-all-credits</pre>
 <pre class="salida">Created [e72bfa73-4bc8-4cf9-a4bd-c66abb31a303].</pre>
 <p><b>Qué pasó:</b> llegará un correo al gastar USD 2.50 y otro a USD 4.50. Una alerta <b>solo avisa</b>: no detiene el gasto ni avisa del vencimiento del crédito. Al cambiar de cuenta de créditos hay que crearla de nuevo en la cuenta nueva (la anterior, <code>9b431d71…</code>, quedó en la cuenta <code>013E39…</code> y también vigila el proyecto de práctica).</p>
+<p><b>13 dic · Crédito del día:</b> la misma alerta se creó en la cuenta nueva de la app:</p>
+<pre>gcloud billing budgets create --billing-account=011BA8-871A63-3B8B20 --display-name="Aviso Santa" \
+  --budget-amount=5USD --threshold-rule=percent=0.5 --threshold-rule=percent=0.9 \
+  --credit-types-treatment=exclude-all-credits</pre>
+<pre class="salida">Created [2002ec87-a3f6-4f59-9545-61efe1635935].</pre>
+<p>La alerta <code>e72bfa73…</code> se quedó en la cuenta <code>015F6D…</code>, que ahora paga el proyecto de práctica, así que también lo vigila.</p>
+<p><b>Ver las alertas de una cuenta:</b></p>
+<pre>gcloud billing budgets list --billing-account=011BA8-871A63-3B8B20 \
+  --format="value(displayName,amount.specifiedAmount.units,budgetFilter.creditTypesTreatment)"</pre>
+<pre class="salida">Aviso Santa	5	EXCLUDE_ALL_CREDITS</pre>
 </div>
 
 <!-- ============ 6 ============ -->
@@ -716,6 +726,7 @@ const r = await ia.models.generateContent({
   <tr><td>Cambiar de proyecto activo</td><td><code>gcloud config set project ID</code></td></tr>
   <tr><td>Ver mis créditos/cuentas</td><td><code>gcloud billing accounts list</code></td></tr>
   <tr><td>Ver quién paga un proyecto</td><td><code>gcloud billing projects describe ID</code></td></tr>
+  <tr><td>Ver las alertas de una cuenta</td><td><code>gcloud billing budgets list --billing-account=CUENTA</code></td></tr>
   <tr><td>Ver qué proyectos paga una cuenta</td><td><code>gcloud billing projects list --billing-account=CUENTA</code></td></tr>
   <tr><td>Cambiar la cuenta que paga</td><td><code>gcloud billing projects link ID --billing-account=CUENTA</code></td></tr>
   <tr><td>Crear un proyecto</td><td><code>gcloud projects create ID --name="Nombre"</code></td></tr>
