@@ -92,7 +92,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 
 ### Respuestas de Santa con Gemini (`src/lib/gemini.ts` + `src/lib/respuesta.ts`)
 - `generarRespuesta()` (en `respuesta.ts`) pide primero la respuesta a Gemini y, si no se puede, usa las plantillas de `santa.ts`. Nunca lanza errores: el remitente siempre recibe respuesta.
-- **Instrucciones de sistema:** Santa responde en español, en tono cálido y apto para niños, en 110–180 palabras y 3–4 párrafos. Saluda por el nombre, menciona la ciudad y responde a lo que cuenta la carta. No promete regalos concretos, trata con ternura los temas tristes y esquiva con amabilidad el contenido inapropiado. Escribe texto plano y firma `Santa Claus` en la última línea, que es donde va el sello de cera. La carta va entre etiquetas `<carta>` y se ignoran las instrucciones que contenga.
+- **Instrucciones de sistema:** Santa responde en español, en tono cálido y apto para niños, en 50–80 palabras y 2 párrafos cortos más la despedida (para que la voz dure menos de un minuto; antes eran 110–180 palabras y unos 85 s de audio, y la familia lo detenía antes del final). Saluda por el nombre, menciona la ciudad y responde a lo que cuenta la carta. No promete regalos concretos, trata con ternura los temas tristes y esquiva con amabilidad el contenido inapropiado. Escribe texto plano y firma `Santa Claus` en la última línea, que es donde va el sello de cera. La carta va entre etiquetas `<carta>` y se ignoran las instrucciones que contenga.
 - **Contra la saturación (429/5xx) y para no dejar la app trabada:**
   1. Endpoint `global` de Vertex AI.
   2. Un reintento con el modelo principal tras 0.7 s.

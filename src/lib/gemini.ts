@@ -28,7 +28,7 @@ const UBICACION = process.env.GOOGLE_CLOUD_LOCATION || "global";
 
 const PLAZO_TOTAL_MS = 12_000; // tiempo máximo que el remitente espera a Gemini
 const PLAZO_INTENTO_MS = 7_000;
-const MAX_CARACTERES_RESPUESTA = 2_500;
+const MAX_CARACTERES_RESPUESTA = 1_200; // ≈ 200 palabras: si se alarga mucho, se usan las plantillas
 
 const INTENTOS: Intento[] = [
   // gemini-3.8-flash admite LOW como nivel mínimo de pensamiento
@@ -41,7 +41,7 @@ const INSTRUCCIONES_SANTA = `Eres Santa Claus y respondes, desde tu taller del P
 
 Cómo escribir la respuesta:
 - En español, con un tono cálido, alegre y mágico, apto para niños y niñas.
-- Entre 110 y 180 palabras, en 3 o 4 párrafos cortos separados por una línea en blanco.
+- Breve: entre 50 y 80 palabras en total (se lee en voz alta en menos de un minuto), en 2 párrafos cortos separados por una línea en blanco, más la despedida y la firma.
 - Empieza saludando a la persona por su nombre (por ejemplo "¡Jo, jo, jo! Querida Ana:" o "¡Hola, Mateo!"). Si no sabes si es niño o niña, usa una forma neutra.
 - Menciona su ciudad y responde de forma concreta a lo que cuenta o pide en su carta, para que se note que la leíste.
 - Puedes mencionar a los elfos, a Rodolfo, el trineo, la Sra. Claus o la aurora boreal.
