@@ -60,7 +60,7 @@
     Manual básico de la CLI <code>gcloud</code>, Cloud Run, Firestore,<br>
     Cloud Storage, facturación y Gemini en Vertex AI<br><br>
     Construido paso a paso con el proyecto <b>“La Correspondencia de Santa”</b><br>
-    Edición 2.3 · 13 de diciembre de 2026
+    Edición 2.4 · 13 de diciembre de 2026
   </div>
 </section>
 
@@ -185,6 +185,7 @@ gcloud  run    services    describe  correspondencia-santa  --region us-central1
   <tr><td>13 dic</td><td>Publicar las correcciones de las pruebas con la familia</td><td><code>gcloud run services describe</code>, <code>gcloud run deploy</code>, <code>gcloud run revisions list</code></td></tr>
   <tr><td>13 dic</td><td>Revisar créditos y borrar los 4 proyectos viejos del curso</td><td><code>gcloud billing accounts list</code>, <code>gcloud projects list</code>, <code>gcloud projects delete</code></td></tr>
   <tr><td>13 dic</td><td>Canjear el cupón del día sin crear proyecto e intercambiar cuentas: la app al crédito nuevo, el lab al anterior</td><td><code>gcloud billing accounts list</code>, <code>gcloud billing projects link</code>, <code>gcloud billing projects list</code>, <code>gcloud billing budgets create</code></td></tr>
+  <tr><td>13 dic</td><td>Revisar por qué hay dos buckets (el de las voces y el que crea el despliegue)</td><td><code>gcloud storage buckets list</code>, <code>gcloud storage du</code></td></tr>
 </table>
 
 <h3>Revisiones de Cloud Run (cada despliegue crea una)</h3>
@@ -613,6 +614,45 @@ gcloud storage rm -q gs://gdp-event-e52who-voces-santa/voces/cartas/0bff4bdb-...
 <p><b>Para qué lo usamos:</b> así descubrimos que dos lecturas de Santa se cortaban al final: se descargaron, se analizó el final del audio y, tras corregir el código, se borraron de la caché.</p>
 </div>
 
+<div class="comando">
+<h3>gcloud storage buckets list · gcloud storage du</h3>
+<p><span class="etiqueta lectura">Solo lectura</span> Ver qué buckets tiene un proyecto y cuánto pesa cada uno.</p>
+<pre>gcloud storage buckets list --project ID [--format=...]
+gcloud storage du -s gs://BUCKET</pre>
+<table>
+  <tr><th>Parte</th><th>Significado</th></tr>
+  <tr><td><code>buckets list</code></td><td>Lista los buckets del proyecto.</td></tr>
+  <tr><td><code>--format="table(name,location,creation_time)"</code></td><td>Muestra solo el nombre, la región y la fecha de creación.</td></tr>
+  <tr><td><code>du</code></td><td>“Disk usage”: cuánto ocupan los archivos.</td></tr>
+  <tr><td><code>-s</code></td><td>Da solo el total del bucket, en bytes, en lugar de archivo por archivo.</td></tr>
+</table>
+<p><b>Ejemplo real (13 dic):</b></p>
+<pre>gcloud storage buckets list --project=gdp-event-e52who \
+  --format="table(name,location,creation_time)"</pre>
+<pre class="salida">NAME                                      LOCATION     CREATION_TIME
+gdp-event-e52who-voces-santa              US-CENTRAL1  2026-12-12T17:48:49+0000
+run-sources-gdp-event-e52who-us-central1  US-CENTRAL1  2026-12-11T23:22:49+0000</pre>
+<pre>gcloud storage du -s gs://gdp-event-e52who-voces-santa
+gcloud storage du -s gs://run-sources-gdp-event-e52who-us-central1</pre>
+<pre class="salida">44962560     gs://gdp-event-e52who-voces-santa
+2377719      gs://run-sources-gdp-event-e52who-us-central1</pre>
+<p><b>Qué pasó:</b> el proyecto tiene <b>dos</b> buckets aunque solo creamos uno.</p>
+<table>
+  <tr><th>Bucket</th><th>Quién lo creó</th><th>Para qué</th><th>Tamaño</th></tr>
+  <tr><td><code>gdp-event-e52who-voces-santa</code></td><td>Nosotros (12 dic)</td><td>Caché de la voz de Santa. <b>No borrar</b>: cada carta volvería a pagar su voz.</td><td>~45 MB</td></tr>
+  <tr><td><code>run-sources-…-us-central1</code></td><td><b>Google, automáticamente</b>, en el primer despliegue (11 dic)</td><td>Guarda el código que se sube en cada despliegue</td><td>~2.4 MB</td></tr>
+</table>
+<div class="aviso"><b>¿De dónde sale <code>run-sources-…</code>?</b> De <code>gcloud run deploy … --source .</code>. Esa opción le pide a Google que construya la app a partir del código:
+<ol>
+  <li>gcloud comprime la carpeta en un <code>.zip</code> y lo sube a ese bucket (<code>services/correspondencia-santa/</code>).</li>
+  <li><b>Cloud Build</b> toma el .zip y construye la imagen (el contenedor).</li>
+  <li><b>Cloud Run</b> arranca esa imagen como una revisión nueva.</li>
+</ol>
+Al 13 de diciembre tenía 13 archivos .zip, uno por despliegue. Los .zip viejos ya no se usan, pero el bucket conviene dejarlo: el próximo despliegue lo necesita y, si no existe, lo vuelve a crear. Los dos buckets juntos pesan menos de 50 MB, y la capa gratuita de Cloud Storage en <code>us-central1</code> cubre 5 GB al mes, así que su costo es prácticamente cero.</div>
+<p>Ver los .zip de los despliegues:</p>
+<pre>gcloud storage ls -r gs://run-sources-gdp-event-e52who-us-central1</pre>
+</div>
+
 <!-- ============ 10 ============ -->
 <h2>10. Logs: ver qué pasa dentro del servicio</h2>
 
@@ -738,6 +778,8 @@ const r = await ia.models.generateContent({
   <tr><td>Publicar / actualizar la app</td><td><code>gcloud run deploy SERVICIO --source . --region us-central1 --allow-unauthenticated --max-instances 1</code></td></tr>
   <tr><td>Ver despliegues</td><td><code>gcloud run revisions list --service SERVICIO --region us-central1</code></td></tr>
   <tr><td>Ver logs recientes</td><td><code>gcloud logging read 'FILTRO' --freshness 1h --limit 20</code></td></tr>
+  <tr><td>Ver los buckets de un proyecto</td><td><code>gcloud storage buckets list --project ID</code></td></tr>
+  <tr><td>Cuánto pesa un bucket</td><td><code>gcloud storage du -s gs://BUCKET</code></td></tr>
   <tr><td>Listar archivos de un bucket</td><td><code>gcloud storage ls -l -r gs://BUCKET</code></td></tr>
   <tr><td>Credenciales para el código en local</td><td><code>gcloud auth application-default login</code></td></tr>
   <tr><td>Ayuda de cualquier comando</td><td><code>gcloud COMANDO --help</code></td></tr>
