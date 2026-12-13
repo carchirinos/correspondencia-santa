@@ -303,4 +303,4 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
 
 ## 9. Pendientes
 
-- Ninguno obligatorio. Ideas opcionales: pruebas de extremo a extremo con Playwright (la app real en el navegador) y correr `npm test` automáticamente antes de cada despliegue.
+- Ninguno.
