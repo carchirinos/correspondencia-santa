@@ -177,11 +177,25 @@ export default function HomePage() {
               La Correspondencia de Santa
             </h1>
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-2 sm:gap-x-10">
             <MusicaNavidena />
-            {/* Solo un letrero: texto sin borde ni fondo para que no parezca un botón */}
-            <p className="inline-flex cursor-default select-none items-center gap-1.5 font-serif text-xs italic text-[#FCE4C8]/85 sm:text-sm">
-              <span aria-hidden="true">❄️</span>
+            {/* Solo un letrero: mismo estilo que "Servicio Postal del Polo Norte", sin borde ni fondo para que no parezca un botón */}
+            <p className="inline-flex cursor-default select-none items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FCE4C8]">
+              {/* Sobre visto por detrás: borde, solapa en V y pliegues de las esquinas */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 16"
+                className="h-3.5 w-5 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect x="1" y="1" width="22" height="14" rx="1.5" />
+                <path d="M1.5 1.8 12 9.5 22.5 1.8" />
+                <path d="M1.8 14.3 9.6 7.8 M22.2 14.3 14.4 7.8" />
+              </svg>
               <span>Taller de cartas abierto</span>
             </p>
           </div>
