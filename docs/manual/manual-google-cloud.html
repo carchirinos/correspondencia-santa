@@ -60,7 +60,7 @@
     Manual básico de la CLI <code>gcloud</code>, Cloud Run, Firestore,<br>
     Cloud Storage, facturación y Gemini en Vertex AI<br><br>
     Construido paso a paso con el proyecto <b>“La Correspondencia de Santa”</b><br>
-    Edición 2.1 · 13 de diciembre de 2026
+    Edición 2.2 · 13 de diciembre de 2026
   </div>
 </section>
 
@@ -184,6 +184,7 @@ gcloud  run    services    describe  correspondencia-santa  --region us-central1
   <tr><td>12 dic</td><td>Cambiar al crédito nuevo y crear un proyecto de práctica</td><td><code>gcloud billing projects link</code>, <code>gcloud projects create</code></td></tr>
   <tr><td>13 dic</td><td>Publicar las correcciones de las pruebas con la familia</td><td><code>gcloud run services describe</code>, <code>gcloud run deploy</code>, <code>gcloud run revisions list</code></td></tr>
   <tr><td>13 dic</td><td>Revisar créditos y borrar los 4 proyectos viejos del curso</td><td><code>gcloud billing accounts list</code>, <code>gcloud projects list</code>, <code>gcloud projects delete</code></td></tr>
+  <tr><td>13 dic</td><td>Canjear el cupón del día sin crear proyecto e intercambiar cuentas: la app al crédito nuevo, el lab al anterior</td><td><code>gcloud billing accounts list</code>, <code>gcloud billing projects link</code>, <code>gcloud billing projects list</code></td></tr>
 </table>
 
 <h3>Revisiones de Cloud Run (cada despliegue crea una)</h3>
@@ -367,16 +368,27 @@ projectId: gdp-event-e52who</pre>
   <tr><td><code>--billing-account</code></td><td>El <code>ACCOUNT_ID</code> que muestra <code>gcloud billing accounts list</code>.</td></tr>
 </table>
 <p><b>Ejemplos reales:</b></p>
-<pre># La app de Santa pasa al crédito nuevo
+<pre># 12 dic · La app de Santa pasa al crédito nuevo
 gcloud billing projects link gdp-event-e52who --billing-account=015F6D-713A8A-61A2DA
 
-# El proyecto de práctica usa lo que queda del crédito anterior
+# 12 dic · El proyecto de práctica usa lo que queda del crédito anterior
 gcloud billing projects link carlos-lab-gemini-2026 --billing-account=013E39-08FED1-BEF5F1</pre>
 <pre class="salida">billingAccountName: billingAccounts/015F6D-713A8A-61A2DA
 billingEnabled: true
 name: projects/gdp-event-e52who/billingInfo
 projectId: gdp-event-e52who</pre>
 <p><b>Qué pasó:</b> el cambio es inmediato y la app no se detuvo: el servicio, la URL, las cartas y los audios siguen igual; solo cambia quién paga.</p>
+<p><b>13 dic · Intercambio de cuentas.</b> El cupón del día se canjeó <b>sin crear proyecto</b>: así aparece solo una cuenta nueva y abierta (<code>011BA8…3B8B20</code>) sin proyectos. Antes de ligar el lab se revisó que estuviera vacío (sin Cloud Run, VMs ni buckets) para que no empezara a gastar. Después:</p>
+<pre># La app pasa al crédito del día
+gcloud billing projects link gdp-event-e52who --billing-account=011BA8-871A63-3B8B20
+
+# El lab recibe el crédito que usaba la app (USD 5 intactos)
+gcloud billing projects link carlos-lab-gemini-2026 --billing-account=015F6D-713A8A-61A2DA
+
+# Comprobar qué proyecto paga cada cuenta
+gcloud billing projects list --billing-account=011BA8-871A63-3B8B20</pre>
+<pre class="salida">gdp-event-e52who	True</pre>
+<p>La app siguió respondiendo <code>200</code> durante y después del cambio.</p>
 </div>
 
 <div class="comando">
@@ -704,6 +716,7 @@ const r = await ia.models.generateContent({
   <tr><td>Cambiar de proyecto activo</td><td><code>gcloud config set project ID</code></td></tr>
   <tr><td>Ver mis créditos/cuentas</td><td><code>gcloud billing accounts list</code></td></tr>
   <tr><td>Ver quién paga un proyecto</td><td><code>gcloud billing projects describe ID</code></td></tr>
+  <tr><td>Ver qué proyectos paga una cuenta</td><td><code>gcloud billing projects list --billing-account=CUENTA</code></td></tr>
   <tr><td>Cambiar la cuenta que paga</td><td><code>gcloud billing projects link ID --billing-account=CUENTA</code></td></tr>
   <tr><td>Crear un proyecto</td><td><code>gcloud projects create ID --name="Nombre"</code></td></tr>
   <tr><td>Ver todos mis proyectos</td><td><code>gcloud projects list</code></td></tr>
@@ -739,7 +752,7 @@ const r = await ia.models.generateContent({
 <!-- ============ 15 ============ -->
 <h2>15. Próximos pasos</h2>
 <ul>
-  <li><b>Proyecto de práctica <code>carlos-lab-gemini-2026</code>:</b> está vacío. Su crédito (el anterior) se cerró el 13 de diciembre, así que hoy no tiene facturación; antes de usarlo hay que vincularlo a una cuenta abierta con <code>gcloud billing projects link</code>. Después, para experimentar con Gemini ahí:
+  <li><b>Proyecto de práctica <code>carlos-lab-gemini-2026</code>:</b> está vacío. Desde el 13 de diciembre usa la cuenta <code>015F6D…61A2DA</code> (el crédito que antes pagaba la app, USD 5 intactos), así que ya tiene facturación activa. Para experimentar con Gemini ahí:
 <pre>gcloud services enable aiplatform.googleapis.com --project carlos-lab-gemini-2026</pre>
   Recuerda agregar <code>--project carlos-lab-gemini-2026</code> a los comandos para no tocar la app de Santa.</li>
   <li><b>Cada crédito nuevo:</b> <code>gcloud billing accounts list</code> → <code>gcloud billing projects link …</code> → volver a crear la alerta de presupuesto en la cuenta nueva.</li>
