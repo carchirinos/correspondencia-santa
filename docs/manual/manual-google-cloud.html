@@ -36,6 +36,7 @@
   .etiqueta.costo { background: var(--rojo); }
   .etiqueta.gratis { background: #2e7d4f; }
   .etiqueta.lectura { background: var(--azul); }
+  .etiqueta.cuidado { background: #b8860b; }
   /* Portada */
   .portada { height: 240mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
   .portada .copos { font-size: 30pt; letter-spacing: 12px; color: var(--dorado); }
@@ -59,7 +60,7 @@
     Manual básico de la CLI <code>gcloud</code>, Cloud Run, Firestore,<br>
     Cloud Storage, facturación y Gemini en Vertex AI<br><br>
     Construido paso a paso con el proyecto <b>“La Correspondencia de Santa”</b><br>
-    Edición 1 · 12 de diciembre de 2026
+    Edición 2 · 13 de diciembre de 2026
   </div>
 </section>
 
@@ -181,6 +182,8 @@ gcloud  run    services    describe  correspondencia-santa  --region us-central1
   <tr><td>12 dic</td><td>Revisar créditos y crear alerta de gasto</td><td><code>gcloud billing accounts list</code>, <code>gcloud billing budgets create</code></td></tr>
   <tr><td>12 dic</td><td>Voz de Santa: bucket para guardar audios</td><td><code>gcloud storage buckets create</code></td></tr>
   <tr><td>12 dic</td><td>Cambiar al crédito nuevo y crear un proyecto de práctica</td><td><code>gcloud billing projects link</code>, <code>gcloud projects create</code></td></tr>
+  <tr><td>13 dic</td><td>Publicar las correcciones de las pruebas con la familia</td><td><code>gcloud run services describe</code>, <code>gcloud run deploy</code>, <code>gcloud run revisions list</code></td></tr>
+  <tr><td>13 dic</td><td>Revisar créditos y borrar los 4 proyectos viejos del curso</td><td><code>gcloud billing accounts list</code>, <code>gcloud projects list</code>, <code>gcloud projects delete</code></td></tr>
 </table>
 
 <h3>Revisiones de Cloud Run (cada despliegue crea una)</h3>
@@ -197,6 +200,7 @@ gcloud  run    services    describe  correspondencia-santa  --region us-central1
   <tr><td>00009-p8m</td><td>12 dic 12:03</td><td>Santa lee su respuesta en voz alta</td></tr>
   <tr><td>00010-ctt</td><td>12 dic 12:21</td><td>Voz por partes (sin cortes) y botón arriba en la postal</td></tr>
   <tr><td>00011-ml7</td><td>12 dic 12:50</td><td>Escena “North Pole” con mono de nieve</td></tr>
+  <tr><td>00012-88r</td><td>13 dic 01:06</td><td>Correcciones de las pruebas con la familia: respuestas más cortas, botón “Detener”, chips cortos, audio en celulares y laptops con pantalla baja</td></tr>
 </table>
 
 <!-- ============ 4 ============ -->
@@ -298,6 +302,29 @@ Waiting for [operations/create_project.global.6495207801572156464] to finish...d
 Enabling service [cloudapis.googleapis.com] on project [carlos-lab-gemini-2026]...
 Operation "operations/acat.p2-1078706423788-..." finished successfully.</pre>
 <p><b>Qué pasó:</b> se creó el proyecto (número <code>1078706423788</code>) y Google habilitó automáticamente el servicio básico <code>cloudapis.googleapis.com</code>. El proyecto nace sin facturación: hay que vincularlo (siguiente ficha).</p>
+</div>
+
+<div class="comando">
+<h3>gcloud projects list · gcloud projects delete</h3>
+<p><span class="etiqueta lectura">Solo lectura</span> <code>list</code> muestra todos tus proyectos. <span class="etiqueta cuidado">Cuidado</span> <code>delete</code> borra un proyecto completo con todo lo que tiene (Cloud Run, bases de datos, buckets).</p>
+<pre>gcloud projects list [--filter=...] [--format=...]
+gcloud projects delete ID_DEL_PROYECTO [--quiet]</pre>
+<table>
+  <tr><th>Parte</th><th>Significado</th></tr>
+  <tr><td><code>--filter="projectId:gdp-event-*"</code></td><td>Muestra solo los proyectos cuyo ID empieza así.</td></tr>
+  <tr><td><code>ID_DEL_PROYECTO</code></td><td>El ID exacto del proyecto a borrar (no el nombre).</td></tr>
+  <tr><td><code>--quiet</code></td><td>No pregunta “¿Seguro?”. Úsalo solo después de revisar bien el ID.</td></tr>
+</table>
+<p><b>Ejemplo real:</b> cada día del curso dio un crédito con su propio proyecto. Al terminar quedaban 4 proyectos viejos; dos tenían una copia antigua de la app que ya respondía con error 500 porque su crédito se había cerrado. Antes de borrar se comprobó dos veces que la app vive en <code>gdp-event-e52who</code>: el número de ese proyecto (<code>1056456053021</code>) es el que aparece en la URL de producción, el servicio lista esa URL como suya, responde 200 y tiene facturación activa. Luego:</p>
+<pre>gcloud projects delete gdp-event-pgk3jr --quiet
+gcloud projects delete gdp-event-fmi42o --quiet
+gcloud projects delete gdp-event-47kg5a --quiet
+gcloud projects delete gdp-event-bbhoea --quiet
+gcloud projects describe gdp-event-47kg5a --format="value(lifecycleState)"</pre>
+<pre class="salida">...
+See https://cloud.google.com/resource-manager/docs/creating-managing-projects for information on shutting down projects.
+DELETE_REQUESTED</pre>
+<p><b>Qué pasó:</b> los 4 quedaron en estado <code>DELETE_REQUESTED</code>: dejan de funcionar y Google los borra para siempre a los 30 días. Durante esos 30 días se pueden recuperar con <code>gcloud projects undelete ID</code>. <code>gcloud projects list</code> puede seguir mostrándolos como <code>ACTIVE</code> unos minutos; <code>describe</code> muestra el estado real. La app (<code>gdp-event-e52who</code>) siguió respondiendo 200.</p>
 </div>
 
 <div class="comando">
@@ -677,6 +704,9 @@ const r = await ia.models.generateContent({
   <tr><td>Ver quién paga un proyecto</td><td><code>gcloud billing projects describe ID</code></td></tr>
   <tr><td>Cambiar la cuenta que paga</td><td><code>gcloud billing projects link ID --billing-account=CUENTA</code></td></tr>
   <tr><td>Crear un proyecto</td><td><code>gcloud projects create ID --name="Nombre"</code></td></tr>
+  <tr><td>Ver todos mis proyectos</td><td><code>gcloud projects list</code></td></tr>
+  <tr><td>Borrar un proyecto (30 días para arrepentirse)</td><td><code>gcloud projects delete ID</code></td></tr>
+  <tr><td>Recuperar un proyecto borrado</td><td><code>gcloud projects undelete ID</code></td></tr>
   <tr><td>Habilitar un servicio</td><td><code>gcloud services enable SERVICIO --project ID</code></td></tr>
   <tr><td>Dar un rol</td><td><code>gcloud projects add-iam-policy-binding ID --member=… --role=…</code></td></tr>
   <tr><td>Publicar / actualizar la app</td><td><code>gcloud run deploy SERVICIO --source . --region us-central1 --allow-unauthenticated --max-instances 1</code></td></tr>
@@ -707,7 +737,7 @@ const r = await ia.models.generateContent({
 <!-- ============ 15 ============ -->
 <h2>15. Próximos pasos</h2>
 <ul>
-  <li><b>Proyecto de práctica <code>carlos-lab-gemini-2026</code>:</b> está vacío y vinculado al crédito anterior. Para experimentar con Gemini ahí:
+  <li><b>Proyecto de práctica <code>carlos-lab-gemini-2026</code>:</b> está vacío. Su crédito (el anterior) se cerró el 13 de diciembre, así que hoy no tiene facturación; antes de usarlo hay que vincularlo a una cuenta abierta con <code>gcloud billing projects link</code>. Después, para experimentar con Gemini ahí:
 <pre>gcloud services enable aiplatform.googleapis.com --project carlos-lab-gemini-2026</pre>
   Recuerda agregar <code>--project carlos-lab-gemini-2026</code> a los comandos para no tocar la app de Santa.</li>
   <li><b>Cada crédito nuevo:</b> <code>gcloud billing accounts list</code> → <code>gcloud billing projects link …</code> → volver a crear la alerta de presupuesto en la cuenta nueva.</li>
