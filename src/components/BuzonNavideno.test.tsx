@@ -36,6 +36,9 @@ function buzon(props: Partial<Parameters<typeof BuzonNavideno>[0]> = {}) {
     errorRecientes: null,
     onCargarMas: vi.fn(),
     onSeleccionarCarta: vi.fn(),
+    postalDesdeLista: false,
+    onIrALaCarta: vi.fn(),
+    cartaEnfocada: null,
   };
   const todas = { ...base, ...props };
   render(<BuzonNavideno {...todas} />);
@@ -67,7 +70,21 @@ describe("BuzonNavideno", () => {
     expect(firma.tagName).toBe("SPAN"); // línea de firma aparte, no dentro del cuerpo
   });
 
-  it("las cartas recientes muestran carta, respuesta, voz y 'Ver postal'", () => {
+  it("la postal recién enviada no muestra 'Ir a la carta'", () => {
+    buzon({ postalActual: CARTA, postalDesdeLista: false });
+    expect(screen.queryByRole("button", { name: /Ir a la carta/ })).toBeNull();
+  });
+
+  it("la postal abierta desde la lista muestra 'Ir a la carta' junto a la voz", () => {
+    const props = buzon({ postalActual: CARTA, postalDesdeLista: true });
+    expect(
+      screen.getByRole("button", { name: "Escuchar a Santa" }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Ir a la carta/ }));
+    expect(props.onIrALaCarta).toHaveBeenCalled();
+  });
+
+  it("las cartas recientes muestran solo la carta enviada y 'Ver postal'", () => {
     const props = buzon({
       pestanaActiva: "recientes",
       cartasRecientes: [CARTA],
@@ -75,14 +92,33 @@ describe("BuzonNavideno", () => {
     });
     const tarjeta = screen.getAllByRole("listitem")[0];
     expect(within(tarjeta).getByText("Quiero un telescopio.")).toBeTruthy();
+    // Sin respuesta de Santa ni botón de voz: eso queda en la postal
+    expect(within(tarjeta).queryByText(/Qué alegría leer tu carta/)).toBeNull();
+    expect(within(tarjeta).queryByText("Respuesta de Santa")).toBeNull();
     expect(
-      within(tarjeta).getByRole("button", { name: "Escuchar a Santa" }),
-    ).toBeTruthy();
+      within(tarjeta).queryByRole("button", { name: "Escuchar a Santa" }),
+    ).toBeNull();
     fireEvent.click(
       within(tarjeta).getByRole("button", { name: "Ver postal" }),
     );
     expect(props.onSeleccionarCarta).toHaveBeenCalledWith(CARTA);
     expect(screen.getByText("No hay más cartas en el buzón ✦")).toBeTruthy();
+  });
+
+  it("al volver con 'Ir a la carta' la lista se desplaza a esa carta", () => {
+    const OTRA: CartaRecord = { ...CARTA, id: "otra-carta", nombre: "Luis" };
+    const desplazar = vi.fn();
+    HTMLElement.prototype.scrollIntoView = desplazar;
+    buzon({
+      pestanaActiva: "recientes",
+      cartasRecientes: [OTRA, CARTA],
+      totalCartas: 2,
+      cartaEnfocada: CARTA.id,
+    });
+    expect(desplazar).toHaveBeenCalledTimes(1);
+    expect((desplazar.mock.contexts[0] as HTMLElement).dataset.cartaId).toBe(
+      CARTA.id,
+    );
   });
 
   it("cambia de pestaña", () => {

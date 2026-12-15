@@ -22,6 +22,11 @@ interface BuzonNavidenoProps {
   errorRecientes: string | null;
   onCargarMas: () => void;
   onSeleccionarCarta: (carta: CartaRecord) => void;
+  // true si la postal se abrió con "Ver postal" desde la lista (no si es la recién enviada)
+  postalDesdeLista: boolean;
+  onIrALaCarta: () => void;
+  // Carta a la que la lista se desplaza al volver con "Ir a la carta"
+  cartaEnfocada: string | null;
 }
 
 function formatearFecha(iso: string): string {
@@ -48,6 +53,9 @@ export function BuzonNavideno({
   errorRecientes,
   onCargarMas,
   onSeleccionarCarta,
+  postalDesdeLista,
+  onIrALaCarta,
+  cartaEnfocada,
 }: BuzonNavidenoProps) {
   return (
     <section
@@ -132,8 +140,31 @@ export function BuzonNavideno({
                     <p className="tinta font-pluma text-lg leading-tight text-[#4A3222] sm:text-xl">
                       Destino: {postalActual.ciudad}
                     </p>
-                    <div className="mt-2">
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
                       <VozDeSanta id={postalActual.id} />
+                      {postalDesdeLista && (
+                        <button
+                          type="button"
+                          onClick={onIrALaCarta}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#2D6E55] bg-[#184E3A] px-3 py-1 text-xs font-bold text-white shadow-sm transition hover:bg-[#123D2D] focus:outline-none focus:ring-2 focus:ring-[#F6D365]"
+                        >
+                          {/* Flecha circular abierta, como "reiniciar": volver a la carta */}
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 24 24"
+                            className="block h-3.5 w-3.5"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                            <path d="M3 3v5h5" />
+                          </svg>
+                          Ir a la carta
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -205,10 +236,16 @@ export function BuzonNavideno({
           cargandoMas={cargandoMas}
           errorRecientes={errorRecientes}
           onCargarMas={onCargarMas}
+          cartaEnfocada={cartaEnfocada}
         >
+          {/* Solo la carta enviada; la respuesta y la voz de Santa están en "Ver postal" */}
           {cartasRecientes.map((item) => (
-            <li key={item.id}>
-              <article className="papel-antiguo-claro rounded-xl border border-[#C9A86E]/70 p-4 shadow-[0_3px_8px_rgba(50,28,10,0.4)]">
+            <li key={item.id} data-carta-id={item.id}>
+              <article
+                className={`papel-antiguo-claro rounded-xl border border-[#C9A86E]/70 p-4 shadow-[0_3px_8px_rgba(50,28,10,0.4)] ${
+                  item.id === cartaEnfocada ? "ring-2 ring-[#F6D365]" : ""
+                }`}
+              >
                 {/* Encabezado: remitente, ciudad, fecha y botón "Ver postal" */}
                 <header className="flex items-start justify-between gap-3 border-b border-[#B8925A]/40 pb-2.5">
                   <div className="min-w-0">
@@ -220,16 +257,13 @@ export function BuzonNavideno({
                       {formatearFecha(item.fecha)}
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <VozDeSanta id={item.id} compacta />
-                    <button
-                      type="button"
-                      onClick={() => onSeleccionarCarta(item)}
-                      className="shrink-0 rounded-lg border border-[#2D6E55] bg-[#184E3A] px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#123D2D] focus:outline-none focus:ring-2 focus:ring-[#F6D365] sm:text-sm"
-                    >
-                      Ver postal
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onSeleccionarCarta(item)}
+                    className="shrink-0 rounded-lg border border-[#2D6E55] bg-[#184E3A] px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#123D2D] focus:outline-none focus:ring-2 focus:ring-[#F6D365] sm:text-sm"
+                  >
+                    Ver postal
+                  </button>
                 </header>
 
                 {/* Carta del remitente */}
@@ -237,19 +271,9 @@ export function BuzonNavideno({
                   <p className="text-[11px] font-bold uppercase tracking-widest text-[#1F3F7A]">
                     Carta de {item.nombre}
                   </p>
-                  <p className="tinta-azul mt-0.5 whitespace-pre-line font-pluma text-[19px] leading-snug">
+                  <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-[#241914] sm:text-base">
                     {item.carta}
                   </p>
-                </section>
-
-                {/* Respuesta de Santa */}
-                <section className="mt-3 border-t border-dashed border-[#B8925A]/50 pt-3">
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-[#9B1C2E]">
-                    Respuesta de Santa
-                  </p>
-                  <div className="mt-0.5">
-                    <CuerpoConFirma respuesta={item.respuesta} compacta />
-                  </div>
                 </section>
               </article>
             </li>
@@ -261,14 +285,7 @@ export function BuzonNavideno({
 }
 
 // Separa la última línea ("Santa Claus") para poner el sello de cera a su derecha
-// "compacta" es la versión para la lista de cartas recientes: letra y sello más pequeños
-function CuerpoConFirma({
-  respuesta,
-  compacta = false,
-}: {
-  respuesta: string;
-  compacta?: boolean;
-}) {
+function CuerpoConFirma({ respuesta }: { respuesta: string }) {
   const lineas = respuesta.trimEnd().split("\n");
   const ultima = lineas[lineas.length - 1]?.trim() ?? "";
   const tieneFirma =
@@ -276,34 +293,16 @@ function CuerpoConFirma({
   const cuerpo = tieneFirma ? lineas.slice(0, -1).join("\n") : respuesta;
 
   return (
-    <div
-      className={
-        compacta
-          ? "tinta font-pluma text-[19px] leading-snug"
-          : "tinta font-pluma text-[21px] leading-[1.45] sm:text-[22px]"
-      }
-    >
+    <div className="tinta font-pluma text-[21px] leading-[1.45] sm:text-[22px]">
       <div className="whitespace-pre-line">{cuerpo}</div>
       <div className="mt-1 flex items-center justify-between gap-4">
         {tieneFirma && (
-          <span
-            className={
-              compacta
-                ? "text-[25px] leading-none"
-                : "text-[30px] leading-none sm:text-[32px]"
-            }
-          >
+          <span className="text-[30px] leading-none sm:text-[32px]">
             {ultima}
           </span>
         )}
         {/* Alineado a la derecha, sobre "Taller de Santa Claus" del pie */}
-        <SelloDeCera
-          className={
-            compacta
-              ? "mr-2 h-[56px] w-[56px] shrink-0 -rotate-6"
-              : "mr-6 h-[78px] w-[78px] shrink-0 -rotate-6 sm:mr-8"
-          }
-        />
+        <SelloDeCera className="mr-6 h-[78px] w-[78px] shrink-0 -rotate-6 sm:mr-8" />
       </div>
     </div>
   );
@@ -316,6 +315,7 @@ function ListaCartas({
   cargandoMas,
   errorRecientes,
   onCargarMas,
+  cartaEnfocada,
   children,
 }: {
   totalCartas: number;
@@ -323,10 +323,27 @@ function ListaCartas({
   cargandoMas: boolean;
   errorRecientes: string | null;
   onCargarMas: () => void;
+  cartaEnfocada: string | null;
   children: ReactNode;
 }) {
   const contenedorRef = useRef<HTMLDivElement>(null);
   const sensorRef = useRef<HTMLLIElement>(null);
+
+  // Al volver con "Ir a la carta": deja esa carta arriba de la bandeja, como estaba al abrirla
+  useEffect(() => {
+    const contenedor = contenedorRef.current;
+    if (!contenedor || !cartaEnfocada) return;
+    const tarjeta = contenedor.querySelector<HTMLElement>(
+      `[data-carta-id="${cartaEnfocada}"]`,
+    );
+    if (!tarjeta) return;
+    contenedor.scrollTop +=
+      tarjeta.getBoundingClientRect().top -
+      contenedor.getBoundingClientRect().top -
+      10;
+    // En celular la lista no tiene scroll propio: se mueve la página lo justo
+    tarjeta.scrollIntoView?.({ block: "nearest" });
+  }, [cartaEnfocada]);
 
   useEffect(() => {
     const sensor = sensorRef.current;

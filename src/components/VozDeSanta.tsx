@@ -248,13 +248,7 @@ const suscribir = (oyente: () => void) => {
 const leerInstantanea = () => instantanea;
 const INICIAL: Instantanea = { id: null, estado: "inactivo", aviso: null };
 
-export function VozDeSanta({
-  id,
-  compacta = false,
-}: {
-  id: string;
-  compacta?: boolean;
-}) {
+export function VozDeSanta({ id }: { id: string }) {
   const {
     id: idActual,
     estado,
@@ -285,11 +279,7 @@ export function VozDeSanta({
         aria-pressed={activo}
         aria-label={etiqueta}
         title={etiqueta}
-        className={
-          compacta
-            ? "inline-flex h-[30px] w-[34px] items-center justify-center rounded-lg border border-[#B3202E] bg-[#9B1C2E] text-sm text-white shadow-sm transition hover:bg-[#7E1420] focus:outline-none focus:ring-2 focus:ring-[#F6D365] sm:h-[34px] sm:w-[38px]"
-            : "inline-flex items-center gap-1.5 rounded-full border border-[#B3202E] bg-[#9B1C2E] px-3 py-1 text-xs font-bold text-white shadow-sm transition hover:bg-[#7E1420] focus:outline-none focus:ring-2 focus:ring-[#F6D365]"
-        }
+        className="inline-flex items-center gap-1.5 rounded-full border border-[#B3202E] bg-[#9B1C2E] px-3 py-1 text-xs font-bold text-white shadow-sm transition hover:bg-[#7E1420] focus:outline-none focus:ring-2 focus:ring-[#F6D365]"
       >
         <span aria-hidden="true" className={activo ? "voz-santa-activa" : ""}>
           {activo && estado === "cargando" ? (
@@ -298,15 +288,13 @@ export function VozDeSanta({
             <IconoVoz detener={activo} />
           )}
         </span>
-        {!compacta && (
-          <span>
-            {activo
-              ? estado === "cargando"
-                ? "Jo, jo, jo…"
-                : "Detener"
-              : "Escuchar a Santa"}
-          </span>
-        )}
+        <span>
+          {activo
+            ? estado === "cargando"
+              ? "Jo, jo, jo…"
+              : "Detener"
+            : "Escuchar a Santa"}
+        </span>
       </button>
       {/* Aviso flotante: no mueve el resto de la carta */}
       <span

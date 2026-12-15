@@ -26,6 +26,9 @@ export default function HomePage() {
 
   const [pestanaActiva, setPestanaActiva] = useState<PestanaBuzon>("postal");
   const [postalActual, setPostalActual] = useState<CartaRecord | null>(null);
+  // La postal se abrió desde "Cartas recientes" (muestra "Ir a la carta"); la recién enviada no
+  const [postalDesdeLista, setPostalDesdeLista] = useState(false);
+  const [cartaEnfocada, setCartaEnfocada] = useState<string | null>(null);
   const [cartasRecientes, setCartasRecientes] = useState<CartaRecord[]>([]);
   const [cargandoRecientes, setCargandoRecientes] = useState(true);
   const [totalCartas, setTotalCartas] = useState(0);
@@ -139,6 +142,7 @@ export default function HomePage() {
       }
 
       setPostalActual(data.carta);
+      setPostalDesdeLista(false);
       setCartasRecientes((previas) => [
         data.carta!,
         ...previas.filter((item) => item.id !== data.carta!.id),
@@ -159,7 +163,20 @@ export default function HomePage() {
 
   function manejarSeleccionCarta(seleccionada: CartaRecord) {
     setPostalActual(seleccionada);
+    setPostalDesdeLista(true);
     setPestanaActiva("postal");
+  }
+
+  // Vuelve a la lista justo en la carta de la postal abierta
+  function irALaCarta() {
+    setCartaEnfocada(postalActual?.id ?? null);
+    setPestanaActiva("recientes");
+  }
+
+  // Con las pestañas la lista se abre normal, sin saltar a ninguna carta
+  function cambiarPestana(pestana: PestanaBuzon) {
+    setCartaEnfocada(null);
+    setPestanaActiva(pestana);
   }
 
   return (
@@ -227,7 +244,7 @@ export default function HomePage() {
           <SantaBuzon />
           <BuzonNavideno
             pestanaActiva={pestanaActiva}
-            onCambiarPestana={setPestanaActiva}
+            onCambiarPestana={cambiarPestana}
             enviando={enviando}
             postalActual={postalActual}
             cartasRecientes={cartasRecientes}
@@ -238,6 +255,9 @@ export default function HomePage() {
             errorRecientes={errorRecientes}
             onCargarMas={cargarMasCartas}
             onSeleccionarCarta={manejarSeleccionCarta}
+            postalDesdeLista={postalDesdeLista}
+            onIrALaCarta={irALaCarta}
+            cartaEnfocada={cartaEnfocada}
           />
           {/* Guirnalda con nochebuenas y luces sobre el borde superior del buzón */}
           <GuirnaldaNavidena />
