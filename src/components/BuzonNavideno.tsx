@@ -260,7 +260,7 @@ export function BuzonNavideno({
                   <button
                     type="button"
                     onClick={() => onSeleccionarCarta(item)}
-                    className="shrink-0 rounded-lg border border-[#2D6E55] bg-[#184E3A] px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#123D2D] focus:outline-none focus:ring-2 focus:ring-[#F6D365] sm:text-sm"
+                    className="shrink-0 rounded-lg border border-[#2D6E55] bg-[#184E3A] px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#123D2D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F6D365] sm:text-sm"
                   >
                     Ver postal
                   </button>
@@ -343,6 +343,9 @@ function ListaCartas({
       10;
     // En celular la lista no tiene scroll propio: se mueve la página lo justo
     tarjeta.scrollIntoView?.({ block: "nearest" });
+    // El botón "Ir a la carta" desaparece: el foco pasa a "Ver postal" de esa carta
+    // para que teclado y lector de pantalla sigan en el mismo lugar
+    tarjeta.querySelector("button")?.focus({ preventScroll: true });
   }, [cartaEnfocada]);
 
   useEffect(() => {

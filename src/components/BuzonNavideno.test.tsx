@@ -119,6 +119,11 @@ describe("BuzonNavideno", () => {
     expect((desplazar.mock.contexts[0] as HTMLElement).dataset.cartaId).toBe(
       CARTA.id,
     );
+    // El foco queda en "Ver postal" de esa carta, no en la primera
+    const tarjeta = document.querySelector(`[data-carta-id="${CARTA.id}"]`)!;
+    expect(document.activeElement).toBe(
+      within(tarjeta as HTMLElement).getByRole("button", { name: "Ver postal" }),
+    );
   });
 
   it("cambia de pestaña", () => {
