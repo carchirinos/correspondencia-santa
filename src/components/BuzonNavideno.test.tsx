@@ -105,6 +105,27 @@ describe("BuzonNavideno", () => {
     expect(screen.getByText("No hay más cartas en el buzón ✦")).toBeTruthy();
   });
 
+  it("muestra la Evaluación de Santa con 10 iconos y el puntaje", () => {
+    buzon({
+      pestanaActiva: "recientes",
+      cartasRecientes: [{ ...CARTA, nivel_espiritu_navideno: 9 }],
+      totalCartas: 1,
+    });
+    const tarjeta = screen.getAllByRole("listitem")[0];
+    expect(within(tarjeta).getByText("Evaluación de Santa:")).toBeTruthy();
+    expect(within(tarjeta).getByText("Espíritu Navideño:")).toBeTruthy();
+    expect(within(tarjeta).getByText("9/10")).toBeTruthy();
+    expect(within(tarjeta).getByRole("img", { name: "9 de 10 iconos navideños" })).toBeTruthy();
+    const iconos = tarjeta.querySelectorAll("svg[data-ganado]");
+    expect(iconos).toHaveLength(10);
+    expect(tarjeta.querySelectorAll('svg[data-ganado="true"]')).toHaveLength(9);
+  });
+
+  it("las cartas antiguas (sin nivel) no muestran la evaluación", () => {
+    buzon({ pestanaActiva: "recientes", cartasRecientes: [CARTA], totalCartas: 1 });
+    expect(screen.queryByText("Evaluación de Santa:")).toBeNull();
+  });
+
   it("al volver con 'Ir a la carta' la lista se desplaza a esa carta", () => {
     const OTRA: CartaRecord = { ...CARTA, id: "otra-carta", nombre: "Luis" };
     const desplazar = vi.fn();

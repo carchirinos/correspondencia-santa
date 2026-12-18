@@ -84,7 +84,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { respuesta, origen } = await generarRespuesta({
+  const { respuesta, origen, nivel } = await generarRespuesta({
     nombre: nombreLimpio,
     ciudad: ciudadLimpia,
     carta: cartaLimpia,
@@ -98,6 +98,7 @@ export async function POST(request: Request) {
     respuesta,
     fecha: new Date().toISOString(),
     origen,
+    nivel_espiritu_navideno: nivel,
   };
 
   // Si falla el guardado, Santa responde igual pero se avisa en los logs

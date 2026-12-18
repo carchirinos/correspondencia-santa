@@ -6,6 +6,7 @@ import { SelloDeCera } from "@/components/SelloDeCera";
 import { ElfoMensajero } from "@/components/ElfoMensajero";
 import { VozDeSanta } from "@/components/VozDeSanta";
 import { EscenaPoloNorte } from "@/components/EscenaPoloNorte";
+import { EvaluacionSanta } from "@/components/EvaluacionSanta";
 
 export type PestanaBuzon = "postal" | "recientes";
 
@@ -275,6 +276,11 @@ export function BuzonNavideno({
                     {item.carta}
                   </p>
                 </section>
+
+                {/* Evaluación de Santa (las cartas antiguas no la tienen) */}
+                {typeof item.nivel_espiritu_navideno === "number" && (
+                  <EvaluacionSanta nivel={item.nivel_espiritu_navideno} />
+                )}
               </article>
             </li>
           ))}

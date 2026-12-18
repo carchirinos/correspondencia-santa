@@ -89,6 +89,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 - Cada carta es una hoja de papel antiguo con:
   - un encabezado con el **nombre** del remitente y, en el renglón de abajo, **ciudad, fecha y hora**; a la derecha, un **botón verde "Ver postal"**;
   - la **carta del remitente** completa, con la letra normal de la app (la misma del cuadro donde se escribe: `text-sm`/`sm:text-base`, `#241914`). La letra manuscrita es solo de Santa (pedido de la instructora, 14 dic 2026; antes iba en `Parisienne` con tinta azul).
+  - abajo, separada por una línea roja gruesa (3 px), la **"Evaluación de Santa:"** (título grande en rojo) y en el renglón de abajo, más pequeño, **"Espíritu Navideño:"** con 10 iconos navideños distintos, siempre en el mismo orden (árbol, regalo, campana, bastón de dulce, estrella, nochebuena, calcetín, galleta de jengibre, reno y Santa), los ganados a color y los que faltan en gris clarito, y el puntaje `x/10` a la derecha (`src/components/EvaluacionSanta.tsx`). En celular los iconos bajan a su propio renglón. Las cartas anteriores al 17 dic 2026 no tienen nivel y no la muestran. Es el reto opcional "Tu turno" de la guía del Día 11 (17 dic 2026).
 - La lista muestra **solo las cartas enviadas**: la respuesta de Santa y el botón para escucharla están únicamente en la postal, que se abre con "Ver postal" (pedido de la instructora, 14 dic 2026; antes cada tarjeta mostraba también la respuesta con su sello y un botón de voz).
 - **Carga al bajar (scroll infinito):** se muestran 10 cartas; al acercarse al final de la lista un `IntersectionObserver` pide las 10 siguientes, con los mensajes "Los elfos traen más cartas…" y "No hay más cartas en el buzón". Si falla una carga aparece un botón para reintentar.
 - Las cartas van de la más reciente a la más antigua. **"Ver postal"** abre esa carta sola en la pestaña **"Postal de Santa"**, como si Santa acabara de contestar.
@@ -106,6 +107,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 - **Pensamiento del modelo:** `LOW` en `gemini-3.8-flash`, que es su nivel mínimo, y `MINIMAL` en Flash-Lite, para responder rápido.
 - **Activación:** Gemini se usa en Cloud Run (`K_SERVICE`) o si hay `GOOGLE_CLOUD_PROJECT`; `SANTA_IA=plantillas` lo apaga. Si `GOOGLE_CLOUD_PROJECT` no está definida, el proyecto se lee del servidor de metadatos de Cloud Run. Los modelos se pueden cambiar con `GEMINI_MODELO` y `GEMINI_MODELO_RESPALDO`, y la ubicación con `GOOGLE_CLOUD_LOCATION` (por defecto `global`).
 - Cada carta guarda en Firestore el campo `origen` (`gemini` o `plantilla`), para saber cuántas veces hizo falta el respaldo. Las cartas anteriores no lo tienen.
+- **Nivel de espíritu navideño** (campo `nivel_espiritu_navideno`, entero de 5 a 10; 17 dic 2026): Gemini lo decide en la **misma llamada** que la respuesta, con respuesta estructurada (`responseMimeType: application/json` y un esquema con `respuesta` y `nivel_espiritu_navideno`), así que no cuesta una llamada extra. Los criterios están en las instrucciones de Santa: suman la gratitud, pensar en otros, la bondad o ayuda, el cariño por la familia y los amigos, la ilusión navideña y el esfuerzo; no cuentan la ortografía, el regalo pedido ni el largo de la carta; un tema triste nunca baja el nivel. Escala: 5–6 si solo pide el regalo, 7–8 si además saluda, agradece o cuenta algo, 9–10 si muestra gratitud, piensa en otros o cuenta que ayudó. **Nunca baja de 5**, para que ningún niño vea un número bajo. Si Gemini no manda un JSON válido, su texto se usa como carta y el nivel se calcula con las reglas de `src/lib/espiritu.ts` (los mismos criterios con palabras clave: empieza en 6 y suma 1 por criterio, hasta 10); las respuestas con plantilla también usan esas reglas.
 - **Tiempos medidos en local:** unos 4 s con Gemini; 2.6 s con el respaldo por modelo inexistente; 0.5 s hasta la plantilla cuando no hay permiso.
 
 ### Santa lee su respuesta en voz alta (`src/components/VozDeSanta.tsx` + `src/lib/voz.ts` + `POST /api/voz`)
@@ -125,7 +127,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
 
 ### API `/api/carta` (`src/app/api/carta/route.ts`)
 - `GET /api/carta?limite=10&despues=<cursor>` devuelve `{ cartas, total, siguiente }`: una página ordenada por fecha descendente (máximo 30 por página), el total de cartas y el cursor de la página siguiente (`null` si no hay más). Un cursor inválido devuelve la primera página. Si la base de datos falla responde `503` con un mensaje.
-- `POST /api/carta` valida, genera la respuesta (Gemini o plantilla, ver arriba), la guarda con su `origen` y devuelve `{ carta, guardada }`. Si el guardado falla, Santa responde igual (`guardada: false`) y el error queda en los logs.
+- `POST /api/carta` valida, genera la respuesta (Gemini o plantilla, ver arriba), la guarda con su `origen` y su `nivel_espiritu_navideno` y devuelve `{ carta, guardada }`. Si el guardado falla, Santa responde igual (`guardada: false`) y el error queda en los logs.
 
 ### API `/api/voz` (`src/app/api/voz/route.ts`)
 - `POST /api/voz` con `{ id }` devuelve la lectura en voz de esa carta como PCM (`application/octet-stream`). Errores: `400` (id inválido), `404` (carta inexistente), `409` (ya se está generando), `429` (demasiadas lecturas a la vez) y `503` (voz apagada, buzón o Gemini no disponibles), siempre con `{ error }` y un mensaje amable.
@@ -161,6 +163,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
     │   └── page.tsx                  # Interfaz principal: encabezado, paneles, paginación y total de cartas
     ├── components/
     │   ├── BuzonNavideno.tsx         # Buzón con pestañas "Postal de Santa" y "Cartas recientes"
+    │   ├── EvaluacionSanta.tsx       # "Evaluación de Santa": espíritu navideño con 10 iconos navideños y x/10
     │   ├── GuirnaldaNavidena.tsx     # Guirnalda de pino con nochebuenas y luces que parpadean sobre el buzón
     │   ├── EscenaPoloNorte.tsx       # Buzón con letrero "NORTH POLE" y mono de nieve que saluda (pantalla sin postal)
     │   ├── ElfoMensajero.tsx         # Elfo de perfil que corre con la carta mientras Santa responde
@@ -172,6 +175,7 @@ El proyecto está pensado como una base limpia, responsiva y lista para desplega
     │   ├── SelloDeCera.tsx           # Sello de cera roja con la cara de Santa junto a la firma
     │   └── FormularioCarta.tsx       # Formulario en forma de chimenea con chips de sugerencias y validaciones
     └── lib/
+        ├── espiritu.ts               # Nivel de espíritu navideño: ajuste a 5-10 y reglas de respaldo sin IA
         ├── gemini.ts                 # Cliente de Gemini (Vertex AI), instrucciones de Santa, reintentos y respaldo
         ├── respuesta.ts              # generarRespuesta(): Gemini primero, plantillas si falla
         ├── santa.ts                  # Tipos y plantillas de respaldo (generarRespuestaPlantilla)
@@ -236,6 +240,10 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
    gcloud services enable aiplatform.googleapis.com --project TU_PROJECT_ID
    gcloud projects add-iam-policy-binding TU_PROJECT_ID --member="serviceAccount:TU_PROJECT_NUMBER-compute@developer.gserviceaccount.com" --role="roles/aiplatform.user" --condition=None
    ```
+   Para Firestore, el rol de mínimo privilegio que pide la guía del Día 11 (lee y escribe datos, nada más):
+   ```bash
+   gcloud projects add-iam-policy-binding TU_PROJECT_ID --member="serviceAccount:TU_PROJECT_NUMBER-compute@developer.gserviceaccount.com" --role="roles/datastore.user" --condition=None
+   ```
 2. Desplegar directamente desde el código fuente:
    ```bash
    gcloud run deploy correspondencia-santa \
@@ -252,12 +260,12 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
 - **Proyecto:** `gdp-event-e52who` · **Región:** `us-central1` · **Servicio:** `correspondencia-santa` (`--max-instances 1`)
 - **URL:** https://correspondencia-santa-1056456053021.us-central1.run.app
 - **Última revisión:** `correspondencia-santa-00012-88r` (13 dic 2026), con las correcciones de las pruebas de la familia: respuestas más cortas, "Detener" sin cortar la descarga, letrero del taller, chips cortos, audio en celulares y ventanas bajas en escritorio.
-- **Firestore:** base `(default)` en `us-central1`, modo nativo, capa gratuita; colección `cartas` (producción) y `cartas-dev` (pruebas locales).
+- **Firestore:** base `(default)` en `us-central1`, modo nativo, capa gratuita; colección `cartas` (producción) y `cartas-dev` (pruebas locales). La cuenta de servicio de cómputo tiene `roles/datastore.user` (concedido el 17 dic 2026, como pide la guía del Día 11); antes escribía gracias a su rol de editor, que conserva.
 - **Gemini:** Vertex AI habilitado y `roles/aiplatform.user` concedido a la cuenta de servicio de cómputo. Cada carta cuesta aproximadamente USD 0.001 (unas 1,000 cartas por dólar), cubierto por los créditos.
 - **Voz de Santa:** bucket `gdp-event-e52who-voces-santa` (`us-central1`, acceso uniforme), creado el 12 de diciembre de 2026; la cuenta de servicio de cómputo lo usa por su rol de editor. Cada carta cuesta ≈ USD 0.025–0.04 la primera vez que se escucha (≈ 25 tokens de audio por segundo a USD 20 por millón) y USD 0 las siguientes. Cada audio ocupa ≈ 2.5–4 MB; los primeros 5 GB en `us-central1` entran en la capa gratuita de Cloud Storage.
 - **Créditos:** cada día se vinculan los créditos nuevos a este mismo proyecto desde *Billing* (`gcloud billing projects link gdp-event-e52who --billing-account=...`), para conservar el servicio, la URL y las cartas.
-- **Cuenta de facturación actual:** `01E220-5122B9-B6B8FE` (crédito del 14 de diciembre de 2026, ligado a las 6:12 pm CDMX; antes `011BA8-871A63-3B8B20`, `015F6D-713A8A-61A2DA` y `013E39-08FED1-BEF5F1`). Los créditos canjeados antes de ~1:15 pm CDMX cierran esa misma noche (~7:15 pm) y los canjeados en la tarde duran hasta la noche siguiente, así que el cupón diario se canjea y liga a las 5:00 pm. Un proyecto solo se vincula a una cuenta a la vez y los créditos no se suman ni se transfieren entre cuentas, así que se cambia a la cuenta del crédito más reciente para que la app no se caiga cuando venza la anterior.
-- **Alerta de presupuesto:** "Aviso Santa" (id `257a1f40-34dd-4c97-83be-de1d1c97556b`) en la cuenta de facturación `01E220-5122B9-B6B8FE` (se crea de nuevo en cada cuenta de crédito), de USD 5 con avisos por correo al 50 % y al 90 %. Usa `--credit-types-treatment=exclude-all-credits` para medir el gasto real; si no, los créditos lo dejan en 0 y nunca avisa. Solo avisa, no detiene el gasto ni avisa cuando vence el crédito. Al cambiar de cuenta de créditos hay que crearla de nuevo en la cuenta nueva (API `billingbudgets.googleapis.com` ya habilitada).
+- **Cuenta de facturación actual:** `015E76-F3118E-346D57` (crédito del 17 de diciembre de 2026, ligado a las 5:10 pm CDMX; antes `0173CE-2A6FA1-0A2E00`, `014747-359157-2E0051`, `01E220-5122B9-B6B8FE`, `011BA8-871A63-3B8B20`, `015F6D-713A8A-61A2DA` y `013E39-08FED1-BEF5F1`). Los créditos canjeados antes de ~1:15 pm CDMX cierran esa misma noche (~7:15 pm) y los canjeados en la tarde duran hasta la noche siguiente, así que el cupón diario se canjea y liga a las 5:00 pm. Un proyecto solo se vincula a una cuenta a la vez y los créditos no se suman ni se transfieren entre cuentas, así que se cambia a la cuenta del crédito más reciente para que la app no se caiga cuando venza la anterior.
+- **Alerta de presupuesto:** "Aviso Santa" (id `c454eebf-c64e-419d-b538-4c09ecd24517`) en la cuenta de facturación `015E76-F3118E-346D57` (se crea de nuevo en cada cuenta de crédito), de USD 5 con avisos por correo al 50 % y al 90 %. Usa `--credit-types-treatment=exclude-all-credits` para medir el gasto real; si no, los créditos lo dejan en 0 y nunca avisa. Solo avisa, no detiene el gasto ni avisa cuando vence el crédito. Al cambiar de cuenta de créditos hay que crearla de nuevo en la cuenta nueva (API `billingbudgets.googleapis.com` ya habilitada).
 
 ---
 
@@ -288,7 +296,7 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
 
 ## 8. Pruebas automatizadas (`npm test`)
 
-61 pruebas en 11 archivos `*.test.ts(x)` junto al código que prueban. Corren en unos 2.5 s.
+78 pruebas en 12 archivos `*.test.ts(x)` junto al código que prueban. Corren en unos 2.5 s.
 
 - **Sin nube y sin costo:** `vitest.config.mts` fija `CARTAS_ALMACEN=memoria`, `SANTA_IA=plantillas`, `SANTA_VOZ=apagada` y deja vacíos `GOOGLE_CLOUD_PROJECT` y `K_SERVICE`. Gemini, Gemini TTS, Cloud Storage y el audio del navegador se simulan con `vi.mock` / `vi.stubGlobal`.
 - **Entorno:** `node` por defecto; las pruebas de componentes usan jsdom con el comentario `// @vitest-environment jsdom`. El alias `@/` se resuelve con `resolve.tsconfigPaths` (integrado en Vite, sin plugin).
@@ -297,13 +305,14 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
 | Archivo | Qué comprueba |
 |---|---|
 | `src/lib/santa.test.ts` | Las 5 plantillas incluyen nombre y ciudad (sin espacios de más), firman "Santa Claus" y recortan cartas largas con "...". |
-| `src/lib/gemini.test.ts` | `limpiarRespuesta` (quita Markdown, garantiza la firma, descarta vacías o de más de 2,500 caracteres); qué errores se reintentan (429, 5xx, tiempo) y cuáles no (401/403, 404); `geminiActivo`; y con un cliente simulado: principal OK, 429 → reintento, 404 → modelo de respaldo, 403 → se rinde, todo falla → `null`, la carta va entre `<carta>`. |
-| `src/lib/respuesta.test.ts` | Gemini primero; si devuelve `null` o lanza un error, usa una plantilla (nunca falla). |
+| `src/lib/gemini.test.ts` | `limpiarRespuesta` (quita Markdown, garantiza la firma, descarta vacías o de más de 2,500 caracteres); qué errores se reintentan (429, 5xx, tiempo) y cuáles no (401/403, 404); `geminiActivo`; y con un cliente simulado: principal OK, 429 → reintento, 404 → modelo de respaldo, 403 → se rinde, todo falla → `null`, la carta va entre `<carta>`; respuesta estructurada: pide JSON con `respuesta` y `nivel_espiritu_navideno`, deja el nivel entre 5 y 10, y si el JSON llega roto usa el texto como carta. |
+| `src/lib/respuesta.test.ts` | Gemini primero; si devuelve `null` o lanza un error, usa una plantilla (nunca falla); el nivel viene de Gemini o, si falta o hay plantilla, de las reglas. |
+| `src/lib/espiritu.test.ts` | Reglas del nivel de espíritu navideño (solo pedir = 6, renos y gracias = 8, ayudar y pensar en el hermanito = 10; sin depender de acentos, mayúsculas ni del regalo; siempre de 5 a 10) y `ajustarNivel` (redondea, limita a 5–10 y rechaza lo que no es número). |
 | `src/lib/voz.test.ts` | `textoParaVoz` (quita el "¡Jo, jo, jo!" sin tocar "José" ni el "¡" de "¡Hola"), `dividirEnPartes` (saludo + primera oración, despedida con firma, no pierde texto), `terminaEnSilencio` con audio sintético completo y cortado, y `vozActiva`. |
 | `src/lib/store.test.ts` | Almacén en memoria: paginación de la más reciente a la más antigua con cursor, total, límite de 1 a 30, cursor inválido y búsqueda por id. |
 | `src/app/api/carta/route.test.ts` | Validaciones de `POST` (JSON inválido, tipos, vacíos, más de 500 caracteres) y el flujo completo: responde 201 con plantilla, guarda y aparece en `GET`. |
 | `src/app/api/voz/route.test.ts` | 400 (JSON o id inválido, o texto libre), 503 (voz apagada), 404 (carta inexistente), audio desde la caché, streaming de Gemini sin el "Jo, jo, jo" y guardado en caché, 503 si Gemini falla de entrada, y 409 si se pide la misma carta mientras se genera. |
-| `src/components/BuzonNavideno.test.tsx` | Escena "NORTH POLE" sin postal, elfo mientras se envía, postal con destinatario, botón de voz y firma aparte, "Ir a la carta" solo en la postal abierta desde la lista (no en la recién enviada), cartas recientes solo con la carta enviada y "Ver postal" (sin respuesta ni voz), desplazamiento y foco en "Ver postal" de esa carta al volver, y cambio de pestaña. |
+| `src/components/BuzonNavideno.test.tsx` | Escena "NORTH POLE" sin postal, elfo mientras se envía, postal con destinatario, botón de voz y firma aparte, "Ir a la carta" solo en la postal abierta desde la lista (no en la recién enviada), cartas recientes solo con la carta enviada y "Ver postal" (sin respuesta ni voz), "Evaluación de Santa" con 10 iconos (9 ganados) y `9/10`, sin evaluación en cartas antiguas, desplazamiento y foco en "Ver postal" de esa carta al volver, y cambio de pestaña. |
 | `src/components/FormularioCarta.test.tsx` | Cambios de nombre y ciudad, sugerencias rápidas (llenan o se agregan sin pasar de 500), error y campos desactivados al enviar, y envío. |
 | `src/components/MusicaNavidena.test.tsx` | Con Web Audio simulado como en un celular: el toque no da permiso y la música arranca al levantar el dedo (sin crear más audio una vez que suena); al volver de otra app con el audio interrumpido, el siguiente toque cierra el viejo y crea uno nuevo; con la música apagada, tocar la página no la enciende; y "Música: sí" la apaga aunque no haya sonado. |
 | `src/components/VozDeSanta.test.tsx` | Con Web Audio y `fetch` simulados: lectura completa (pide solo el id, baja y sube la música, vuelve a "Escuchar"), aviso amable si la API falla, botón "Detener", y que tras detener la descarga sigue y al volver a escuchar no se pide la voz otra vez. |

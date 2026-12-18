@@ -13,6 +13,7 @@ vi.mock("@google/genai", async (original) => ({
 const {
   esReintentable,
   geminiActivo,
+  leerRespuestaEstructurada,
   limpiarRespuesta,
   responderConGemini,
   sinPermiso,
@@ -95,7 +96,8 @@ describe("responderConGemini (reintentos y respaldo)", () => {
   it("devuelve la respuesta del modelo principal", async () => {
     generateContent.mockResolvedValueOnce({ text: CARTA_SANTA });
     const r = await responderConGemini(ENTRADA);
-    expect(r).toEqual({ texto: CARTA_SANTA, modelo: "gemini-3.8-flash" });
+    // Si Gemini no manda JSON, la carta se usa igual y el nivel queda para las reglas
+    expect(r).toEqual({ texto: CARTA_SANTA, modelo: "gemini-3.8-flash", nivel: null });
     // La carta va entre etiquetas <carta> para que no se mezcle con las instrucciones
     expect(generateContent.mock.calls[0][0].contents).toContain(
       "<carta>\nHola Santa\n</carta>",
@@ -146,5 +148,46 @@ describe("responderConGemini (reintentos y respaldo)", () => {
     vi.stubEnv("SANTA_IA", "plantillas");
     expect(await responderConGemini(ENTRADA)).toBeNull();
     expect(generateContent).not.toHaveBeenCalled();
+  });
+});
+
+describe("nivel de espíritu navideño (respuesta estructurada)", () => {
+  beforeEach(() => {
+    vi.stubEnv("SANTA_IA", "");
+    vi.stubEnv("GOOGLE_CLOUD_PROJECT", "proyecto-prueba");
+    generateContent.mockReset();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("pide a Gemini un JSON con la carta y el nivel", async () => {
+    generateContent.mockResolvedValueOnce({
+      text: JSON.stringify({ respuesta: CARTA_SANTA, nivel_espiritu_navideno: 9 }),
+    });
+    const r = await responderConGemini(ENTRADA);
+    expect(r).toEqual({ texto: CARTA_SANTA, modelo: "gemini-3.8-flash", nivel: 9 });
+    const config = generateContent.mock.calls[0][0].config;
+    expect(config.responseMimeType).toBe("application/json");
+    expect(config.responseJsonSchema.required).toEqual(["respuesta", "nivel_espiritu_navideno"]);
+    // Los criterios van en las instrucciones de Santa
+    expect(config.systemInstruction).toContain("Nunca menos de 5");
+  });
+
+  it("deja el nivel entre 5 y 10 aunque Gemini mande otro número", () => {
+    const leer = (nivel: unknown) =>
+      leerRespuestaEstructurada(JSON.stringify({ respuesta: "x", nivel_espiritu_navideno: nivel })).nivel;
+    expect(leer(2)).toBe(5);
+    expect(leer(14)).toBe(10);
+    expect(leer(7.6)).toBe(8);
+    expect(leer("9")).toBe(9);
+    expect(leer("mucho")).toBeNull();
+  });
+
+  it("si el JSON llega roto, usa el texto como carta y el nivel queda null", () => {
+    expect(leerRespuestaEstructurada("¡Jo, jo, jo! Hola")).toEqual({
+      carta: "¡Jo, jo, jo! Hola",
+      nivel: null,
+    });
+    expect(leerRespuestaEstructurada('{"otra": 1}').nivel).toBeNull();
   });
 });

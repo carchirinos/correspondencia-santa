@@ -11,6 +11,7 @@ export interface CartaRecord extends CartaInput {
   respuesta: string;
   fecha: string;
   origen?: OrigenRespuesta; // quién escribió la respuesta (las cartas antiguas no lo tienen)
+  nivel_espiritu_navideno?: number; // evaluación de Santa, 5-10 (las cartas antiguas no lo tienen)
 }
 
 type PlantillaRespuesta = (datos: {
