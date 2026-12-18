@@ -259,7 +259,7 @@ El proyecto incluye `output: "standalone"` en `next.config.ts`, un `Dockerfile` 
 
 - **Proyecto:** `gdp-event-e52who` · **Región:** `us-central1` · **Servicio:** `correspondencia-santa` (`--max-instances 1`)
 - **URL:** https://correspondencia-santa-1056456053021.us-central1.run.app
-- **Última revisión:** `correspondencia-santa-00012-88r` (13 dic 2026), con las correcciones de las pruebas de la familia: respuestas más cortas, "Detener" sin cortar la descarga, letrero del taller, chips cortos, audio en celulares y ventanas bajas en escritorio.
+- **Última revisión:** `correspondencia-santa-00015-2z4` (17 dic 2026), con la "Evaluación de Santa" (nivel de espíritu navideño) del reto opcional del Día 11.
 - **Firestore:** base `(default)` en `us-central1`, modo nativo, capa gratuita; colección `cartas` (producción) y `cartas-dev` (pruebas locales). La cuenta de servicio de cómputo tiene `roles/datastore.user` (concedido el 17 dic 2026, como pide la guía del Día 11); antes escribía gracias a su rol de editor, que conserva.
 - **Gemini:** Vertex AI habilitado y `roles/aiplatform.user` concedido a la cuenta de servicio de cómputo. Cada carta cuesta aproximadamente USD 0.001 (unas 1,000 cartas por dólar), cubierto por los créditos.
 - **Voz de Santa:** bucket `gdp-event-e52who-voces-santa` (`us-central1`, acceso uniforme), creado el 12 de diciembre de 2026; la cuenta de servicio de cómputo lo usa por su rol de editor. Cada carta cuesta ≈ USD 0.025–0.04 la primera vez que se escucha (≈ 25 tokens de audio por segundo a USD 20 por millón) y USD 0 las siguientes. Cada audio ocupa ≈ 2.5–4 MB; los primeros 5 GB en `us-central1` entran en la capa gratuita de Cloud Storage.
